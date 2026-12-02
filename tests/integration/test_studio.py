@@ -24,7 +24,6 @@
 """
 Runs tests for the studio views.
 """
-from __future__ import absolute_import
 
 from ddt import ddt, unpack, data
 from selenium.common.exceptions import NoSuchElementException

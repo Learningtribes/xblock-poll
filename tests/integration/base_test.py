@@ -21,8 +21,6 @@
 # "AGPLv3".  If not, see <http://www.gnu.org/licenses/>.
 #
 
-from __future__ import absolute_import
-
 from xblockutils.base_test import SeleniumBaseTest
 from unittest.mock import patch
 
@@ -58,7 +56,7 @@ class PollBaseTest(SeleniumBaseTest):
         self.make_selections(names)
         submit = self.get_submit()
         submit.click()
-        self.wait_until_clickable(self.browser.find_element_by_css_selector('.poll-voting-thanks'))
+        self.wait_until_clickable(self.browser.find_element_by_css_selector('.poll-feedback-container'))
 
     def tearDown(self):
         super(PollBaseTest, self).tearDown()

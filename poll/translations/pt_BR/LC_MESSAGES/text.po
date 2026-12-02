@@ -237,3 +237,9 @@ msgid ""
 " a way that would allow someone to answer the poll if the image did not "
 "load."
 msgstr "Uma imagem de URL ou texto, ou ambos, devem ser adicionados. Caso uma imagem seja adicionada, é necessário que se adicione um texto alternativo descrevendo a imagem para permitir que usuários possam responder à enquete caso a imagem não carregue."
+
+#: poll/public/html/poll.html
+#: poll/public/html/survey.html
+#, python-format
+msgid "You have used <span class=\"poll-current-count\">%(submissions_count_s)s</span> out of <span class=\"poll-max-submissions\">%(max_submissions_s)s</span> submissions."
+msgstr "Você usou <span class=\"poll-current-count\">%(submissions_count_s)s</span> de <span class=\"poll-max-submissions\">%(max_submissions_s)s</span> envios."

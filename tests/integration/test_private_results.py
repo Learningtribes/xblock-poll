@@ -21,8 +21,6 @@
 # "AGPLv3".  If not, see <http://www.gnu.org/licenses/>.
 #
 
-from __future__ import absolute_import
-
 from ddt import ddt, unpack, data
 from selenium.common.exceptions import NoSuchElementException
 
@@ -88,7 +86,7 @@ class TestPrivateResults(PollBaseTest):
 
         self.make_selections(names)
         submit.click()
-        self.wait_until_clickable(self.browser.find_element_by_css_selector('.poll-voting-thanks'))
+        self.wait_until_clickable(self.browser.find_element_by_css_selector('.poll-feedback-container'))
 
         self.assertIn('Submit', submit.get_attribute('outerHTML'))
         # ^ Note that in previous versions, this text would change to "Resubmit",

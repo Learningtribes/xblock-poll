@@ -1,14 +1,35 @@
-from __future__ import absolute_import
 
-import unittest
 import json
+import sys
+import unittest
 from datetime import datetime
-
 from unittest.mock import Mock, patch
+
 from xblock.field_data import DictFieldData
 
-from poll.poll import ListOrString, PollBlock, SurveyBlock
+from poll.poll import ListOrString, PollBase, PollBlock, SurveyBlock
 from ..utils import MockRuntime, make_request
+
+
+def _lms_import_patches(student_module_model, user_by_anonymous_id, usage_key=None, course_key=None):
+    """Provide fake LMS modules so clear_student_state imports succeed outside edx-platform."""
+    usage_key = usage_key or Mock(name='usage_key')
+    course_key = course_key or Mock(name='course_key')
+    courseware_models = Mock(StudentModule=student_module_model)
+    student_models = Mock(user_by_anonymous_id=user_by_anonymous_id)
+    opaque_keys = Mock(
+        CourseKey=Mock(from_string=Mock(return_value=course_key)),
+        UsageKey=Mock(from_string=Mock(return_value=usage_key)),
+    )
+    return patch.dict(sys.modules, {
+        'courseware': Mock(models=courseware_models),
+        'courseware.models': courseware_models,
+        'student': Mock(models=student_models),
+        'student.models': student_models,
+        'opaque_keys': Mock(edx=Mock(keys=opaque_keys)),
+        'opaque_keys.edx': Mock(keys=opaque_keys),
+        'opaque_keys.edx.keys': opaque_keys,
+    })
 
 
 class TestPollBlock(unittest.TestCase):
@@ -99,6 +120,35 @@ class TestPollBlock(unittest.TestCase):
         self.assertIsInstance(rows, list)
         self.assertEqual(rows[1][-1], 'Red')
 
+    def test_clear_student_state_rebuilds_tally_excluding_user(self):
+        """Staff delete recounts remaining StudentModules into the shared tally."""
+        cleared_user = Mock(id=7)
+        remaining = Mock(state=json.dumps({'choice': ['B']}))
+        modules = Mock()
+        modules.exclude.return_value = modules
+        modules.iterator.return_value = [remaining]
+        student_module_model = Mock()
+        student_module_model.objects.filter.return_value = modules
+
+        with _lms_import_patches(
+            student_module_model,
+            Mock(return_value=cleared_user),
+        ), patch.object(PollBase, '_update_user_state_summary') as mock_update_summary:
+            self.poll_block.clear_student_state(
+                user_id='anon-7',
+                course_id='course-v1:org+course+run',
+                item_id='block-v1:org+course+run+type@poll+block@poll1',
+                requesting_user_id='anon-staff',
+            )
+
+        modules.exclude.assert_called_once_with(student_id=cleared_user.id)
+        saved = {
+            call.args[1]: call.args[2](None)
+            for call in mock_update_summary.call_args_list
+        }
+        self.assertEqual(saved['tally'], {'R': 0, 'B': 1, 'G': 0, 'O': 0})
+        self.assertEqual(saved['tally_count'], 1)
+
 
 class TestSurveyBlock(unittest.TestCase):
     """
@@ -170,3 +220,37 @@ class TestSurveyBlock(unittest.TestCase):
             },
         }
         self.assertEqual(response, expected_response)
+
+    def test_clear_student_state_rebuilds_tally_excluding_user(self):
+        """Staff delete recounts remaining survey choices into the shared tally."""
+        cleared_user = Mock(id=11)
+        remaining = Mock(state=json.dumps({
+            'choices': {'enjoy': 'Y', 'recommend': 'N', 'learn': 'M'},
+        }))
+        modules = Mock()
+        modules.exclude.return_value = modules
+        modules.iterator.return_value = [remaining]
+        student_module_model = Mock()
+        student_module_model.objects.filter.return_value = modules
+
+        with _lms_import_patches(
+            student_module_model,
+            Mock(return_value=cleared_user),
+        ), patch.object(PollBase, '_update_user_state_summary') as mock_update_summary:
+            self.survey_block.clear_student_state(
+                user_id='anon-11',
+                course_id='course-v1:org+course+run',
+                item_id='block-v1:org+course+run+type@survey+block@survey1',
+                requesting_user_id='anon-staff',
+            )
+
+        modules.exclude.assert_called_once_with(student_id=cleared_user.id)
+        saved_tally = mock_update_summary.call_args.args[2](None)
+        self.assertEqual(
+            saved_tally,
+            {
+                'enjoy': {'Y': 1, 'N': 0, 'M': 0},
+                'recommend': {'Y': 0, 'N': 1, 'M': 0},
+                'learn': {'Y': 0, 'N': 0, 'M': 1},
+            },
+        )

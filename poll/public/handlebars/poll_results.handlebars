@@ -23,7 +23,7 @@
                     </div><div class="percentage-gauge-background"></div>
                 {{~/if~}}
                 <div class="percentage-gauge-container">
-                  <div class="percentage-gauge" style="width:{{percent}}%;"></div>
+                  <div class="percentage-gauge" style="width:max(0px, calc({{percent}}% - 20px));"></div>
                   <label class="poll-answer-label" for="answer-{{key}}-{{../block_id}}">{{{answer}}}</label>
                 </div>
                 <div class="poll-percent-container">
@@ -32,7 +32,6 @@
             </li>
         {{/each}}
         </ul>
-        <br>
         <div class="poll-footnote">
           {{interpolate (ngettext "Results gathered from {total} respondent." "Results gathered from {total} respondents." total) total=total}}
         </div>
@@ -43,6 +42,8 @@
                 {{{feedback}}}
             </div>
         {{/if}}
-        <input class="input-main" type="button" name="poll-submit" value="{{gettext "Submit"}}" disabled>
+        <div class="hide-results-button-wrapper">
+            <button type="button" class="hide-results-button">{{gettext "Hide results"}}</button>
+        </div>
     </div>
 </script>

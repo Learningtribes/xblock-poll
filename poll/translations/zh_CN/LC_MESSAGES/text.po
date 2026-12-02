@@ -235,3 +235,9 @@ msgid ""
 " a way that would allow someone to answer the poll if the image did not "
 "load."
 msgstr ""
+
+#: poll/public/html/poll.html
+#: poll/public/html/survey.html
+#, python-format
+msgid "You have used <span class=\"poll-current-count\">%(submissions_count_s)s</span> out of <span class=\"poll-max-submissions\">%(max_submissions_s)s</span> submissions."
+msgstr "您已使用 <span class=\"poll-current-count\">%(submissions_count_s)s</span> / <span class=\"poll-max-submissions\">%(max_submissions_s)s</span> 次提交。"
