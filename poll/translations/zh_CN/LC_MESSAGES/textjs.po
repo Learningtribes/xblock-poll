@@ -39,6 +39,5 @@ msgstr "调查"
 #: poll/public/handlebars/survey_results.handlebars
 msgid "Results gathered from {total} respondent."
 msgid_plural "Results gathered from {total} respondents."
-msgstr[0] "从{total}受访者收集到的个结果。"
-msgstr[1] "从{total}受访者收集到的个结果。"
+msgstr[0] "从 {total} 位受访者收集到的结果。"
 

@@ -42,8 +42,10 @@
                 {{{feedback}}}
             </div>
         {{/if}}
+        {{#if can_view_private_results}}
         <div class="hide-results-button-wrapper">
             <button type="button" class="hide-results-button">{{gettext "Hide results"}}</button>
         </div>
+        {{/if}}
     </div>
 </script>

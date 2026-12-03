@@ -22,10 +22,7 @@
     "Submit": "\u63d0\u4ea4",
     "Poll": "\u6295\u7968",
     "Survey": "\u8c03\u67e5",
-    "Results gathered from {total} respondent.": [
-      "\u4ece{total}\u53d7\u8bbf\u8005\u6536\u96c6\u5230\u7684\u4e2a\u7ed3\u679c\u3002",
-      "\u4ece{total}\u53d7\u8bbf\u8005\u6536\u96c6\u5230\u7684\u4e2a\u7ed3\u679c\u3002"
-    ]
+    "Results gathered from {total} respondent.": "\u4ece {total} \u4f4d\u53d7\u8bbf\u8005\u6536\u96c6\u5230\u7684\u7ed3\u679c\u3002"
   };
 
   django.gettext = function (msgid) {
@@ -77,43 +74,39 @@
   /* formatting library */
 
   django.formats = {
-    "DATETIME_FORMAT": "j F Y H:i", 
+    "DATETIME_FORMAT": "Y\u5e74n\u6708j\u65e5 H:i", 
     "DATETIME_INPUT_FORMATS": [
-      "%d/%m/%Y %H:%M:%S", 
-      "%d/%m/%Y %H:%M:%S.%f", 
-      "%d/%m/%Y %H:%M", 
-      "%d/%m/%Y", 
-      "%d.%m.%Y %H:%M:%S", 
-      "%d.%m.%Y %H:%M:%S.%f", 
-      "%d.%m.%Y %H:%M", 
-      "%d.%m.%Y", 
-      "%Y-%m-%d %H:%M:%S", 
-      "%Y-%m-%d %H:%M:%S.%f", 
+      "%Y/%m/%d %H:%M", 
       "%Y-%m-%d %H:%M", 
+      "%Y\u5e74%n\u6708%j\u65e5 %H:%M", 
+      "%Y/%m/%d %H:%M:%S", 
+      "%Y-%m-%d %H:%M:%S", 
+      "%Y\u5e74%n\u6708%j\u65e5 %H:%M:%S", 
+      "%Y/%m/%d %H:%M:%S.%f", 
+      "%Y-%m-%d %H:%M:%S.%f", 
+      "%Y\u5e74%n\u6708%j\u65e5 %H:%n:%S.%f", 
       "%Y-%m-%d"
     ], 
-    "DATE_FORMAT": "j F Y", 
+    "DATE_FORMAT": "Y\u5e74n\u6708j\u65e5", 
     "DATE_INPUT_FORMATS": [
-      "%d/%m/%Y", 
-      "%d/%m/%y", 
-      "%d.%m.%Y", 
-      "%d.%m.%y", 
-      "%Y-%m-%d"
+      "%Y/%m/%d", 
+      "%Y-%m-%d", 
+      "%Y\u5e74%n\u6708%j\u65e5"
     ], 
-    "DECIMAL_SEPARATOR": ",", 
+    "DECIMAL_SEPARATOR": ".", 
     "FIRST_DAY_OF_WEEK": "1", 
-    "MONTH_DAY_FORMAT": "j F", 
-    "NUMBER_GROUPING": "3", 
-    "SHORT_DATETIME_FORMAT": "j N Y H:i", 
-    "SHORT_DATE_FORMAT": "j N Y", 
-    "THOUSAND_SEPARATOR": "\u00a0", 
+    "MONTH_DAY_FORMAT": "m\u6708j\u65e5", 
+    "NUMBER_GROUPING": "4", 
+    "SHORT_DATETIME_FORMAT": "Y\u5e74n\u6708j\u65e5 H:i", 
+    "SHORT_DATE_FORMAT": "Y\u5e74n\u6708j\u65e5", 
+    "THOUSAND_SEPARATOR": "", 
     "TIME_FORMAT": "H:i", 
     "TIME_INPUT_FORMATS": [
+      "%H:%M", 
       "%H:%M:%S", 
-      "%H:%M:%S.%f", 
-      "%H:%M"
+      "%H:%M:%S.%f"
     ], 
-    "YEAR_MONTH_FORMAT": "F Y"
+    "YEAR_MONTH_FORMAT": "Y\u5e74n\u6708"
   };
 
   django.get_format = function (format_type) {

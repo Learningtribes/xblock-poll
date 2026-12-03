@@ -213,10 +213,6 @@ msgstr ""
 msgid "Submit"
 msgstr ""
 
-#: poll/public/html/poll.html
-#: poll/public/html/survey.html
-#, python-format
-
 #: poll/public/html/poll.html:52 poll/public/html/poll_edit.html:27
 #: poll/public/html/survey.html:64
 msgid "Feedback"
@@ -349,10 +345,6 @@ msgstr ""
 #: poll/public/html/poll_edit.html:108
 msgid "Cancel"
 msgstr ""
-
-#: poll/public/html/poll.html
-#: poll/public/html/survey.html
-#, python-format
 
 #: poll/public/html/poll.html
 #: poll/public/html/survey.html

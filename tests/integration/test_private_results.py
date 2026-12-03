@@ -84,9 +84,11 @@ class TestPrivateResults(PollBaseTest):
         submit = self.get_submit()
         self.assertIn('Submit', submit.get_attribute('outerHTML'))
 
+        count_el = self.browser.find_element_by_css_selector('.poll-current-count')
+        previous_count = count_el.text.strip()
         self.make_selections(names)
         submit.click()
-        self.wait_until_clickable(self.browser.find_element_by_css_selector('.poll-feedback-container'))
+        self.wait_for_vote_response(previous_count)
 
         self.assertIn('Submit', submit.get_attribute('outerHTML'))
         # ^ Note that in previous versions, this text would change to "Resubmit",

@@ -144,14 +144,16 @@ function PollUtil (runtime, element, pollType) {
         if (data['max_submissions'] > 1) {
             $('.poll-submissions-count', element).show();
         }
+        // Exhausted learners must not regain editable inputs after Hide results
+        // (public polls re-show the form without a View-results control).
+        if (!can_vote) {
+            $('div.poll-block', element).attr('data-can-vote', '');
+            self.disableAllInputs();
+        }
         if ($('div.poll-block', element).data('private')) {
             // User may be changing their vote; show instructor feedback when present.
             $('.poll-feedback-container', element).removeClass('poll-hidden');
-            if (!can_vote) {
-                $('div.poll-block', element).attr('data-can-vote', '');
-                self.disableAllInputs();
-            } else {
-                // Enable the submit button.
+            if (can_vote) {
                 self.enableSubmit();
             }
             return;

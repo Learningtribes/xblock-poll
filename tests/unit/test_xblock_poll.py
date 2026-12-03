@@ -149,6 +149,76 @@ class TestPollBlock(unittest.TestCase):
         self.assertEqual(saved['tally'], {'R': 0, 'B': 1, 'G': 0, 'O': 0})
         self.assertEqual(saved['tally_count'], 1)
 
+    def test_get_results_private_non_staff_handles_none_total(self):
+        """private_results for non-staff must not compare total > 1 when total is None."""
+        self.poll_block.private_results = True
+        with patch.object(self.poll_block, 'can_view_private_results', return_value=False):
+            response = json.loads(
+                self.poll_block.handle('get_results', make_request('{}')).body.decode('utf-8')
+            )
+        self.assertIsNone(response['total'])
+        self.assertFalse(response['plural'])
+
+    def test_get_translation_content_skips_identity_catalog(self):
+        """Identity tip catalogs must not overwrite platform djangojs gettext."""
+        with patch('poll.poll.utils.translation.get_language', return_value='en'), patch.object(
+            self.poll_block,
+            'resource_string',
+            return_value='/* gettext identity library */\n',
+        ) as mock_resource:
+            self.assertEqual(self.poll_block.get_translation_content(), '')
+            mock_resource.assert_called_once_with('public/js/translations/en/textjs.js')
+
+    def test_get_translation_content_returns_real_catalog(self):
+        catalog = '(function(global){ global.PollXBlockI18N = {}; }(this));'
+        with patch('poll.poll.utils.translation.get_language', return_value='fr'), patch.object(
+            self.poll_block,
+            'resource_string',
+            return_value=catalog,
+        ):
+            self.assertEqual(self.poll_block.get_translation_content(), catalog)
+
+    def test_csv_download_forbidden_for_non_staff(self):
+        with patch.object(self.poll_block, 'can_view_private_results', return_value=False):
+            response = self.poll_block.handle('csv_download', make_request('', method='GET'))
+        self.assertEqual(response.status_code, 403)
+
+    def test_csv_download_not_found_without_filename(self):
+        self.poll_block.last_export_result = {'error': None}
+        with patch.object(self.poll_block, 'can_view_private_results', return_value=True), patch.object(
+            self.poll_block, 'check_pending_export'
+        ):
+            response = self.poll_block.handle('csv_download', make_request('', method='GET'))
+        self.assertEqual(response.status_code, 404)
+
+    def test_csv_download_streams_report(self):
+        self.poll_block.last_export_result = {'report_filename': 'poll.csv'}
+        self.poll_block.scope_ids = Mock(usage_id=Mock(course_key='course-v1:org+course+run'))
+        report_file = Mock()
+        report_file.__enter__ = Mock(return_value=report_file)
+        report_file.__exit__ = Mock(return_value=False)
+        report_file.read.return_value = b'user,answer\n'
+        storage = Mock()
+        storage.exists.return_value = True
+        storage.open.return_value = report_file
+        report_store = Mock(storage=storage, path_to=Mock(return_value='path/poll.csv'))
+        report_store_cls = Mock(from_config=Mock(return_value=report_store))
+        instructor_task_models = Mock(ReportStore=report_store_cls)
+
+        with patch.object(self.poll_block, 'can_view_private_results', return_value=True), patch.object(
+            self.poll_block, 'check_pending_export'
+        ), patch.dict(sys.modules, {
+            'lms': Mock(),
+            'lms.djangoapps': Mock(),
+            'lms.djangoapps.instructor_task': Mock(models=instructor_task_models),
+            'lms.djangoapps.instructor_task.models': instructor_task_models,
+        }):
+            response = self.poll_block.handle('csv_download', make_request('', method='GET'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.body, b'user,answer\n')
+        self.assertIn('poll.csv', response.content_disposition)
+
 
 class TestSurveyBlock(unittest.TestCase):
     """
@@ -254,3 +324,13 @@ class TestSurveyBlock(unittest.TestCase):
                 'learn': {'Y': 0, 'N': 0, 'M': 1},
             },
         )
+
+    def test_get_results_private_non_staff_handles_none_total(self):
+        """private_results for non-staff must not compare total > 1 when total is None."""
+        self.survey_block.private_results = True
+        with patch.object(self.survey_block, 'can_view_private_results', return_value=False):
+            response = json.loads(
+                self.survey_block.handle('get_results', make_request('{}')).body.decode('utf-8')
+            )
+        self.assertIsNone(response['total'])
+        self.assertFalse(response['plural'])

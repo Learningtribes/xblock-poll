@@ -21,8 +21,10 @@
 # "AGPLv3".  If not, see <http://www.gnu.org/licenses/>.
 #
 
-from xblockutils.base_test import SeleniumBaseTest
 from unittest.mock import patch
+
+from selenium.webdriver.support.wait import WebDriverWait
+from xblockutils.base_test import SeleniumBaseTest
 
 
 # Default names for inputs for polls/surveys
@@ -49,14 +51,22 @@ class PollBaseTest(SeleniumBaseTest):
         for name in names:
             self.browser.find_element_by_css_selector('input[name="%s"]' % name).click()
 
+    def wait_for_vote_response(self, previous_count):
+        """Wait until onSubmit updates .poll-current-count after a vote AJAX."""
+        count_el = self.browser.find_element_by_css_selector('.poll-current-count')
+        WebDriverWait(self.browser, self.timeout).until(
+            lambda _: count_el.text.strip() != previous_count
+        )
+
     def do_submit(self, names):
         """
         Do selection and submit.
         """
         self.make_selections(names)
-        submit = self.get_submit()
-        submit.click()
-        self.wait_until_clickable(self.browser.find_element_by_css_selector('.poll-feedback-container'))
+        count_el = self.browser.find_element_by_css_selector('.poll-current-count')
+        previous_count = count_el.text.strip()
+        self.get_submit().click()
+        self.wait_for_vote_response(previous_count)
 
     def tearDown(self):
         super(PollBaseTest, self).tearDown()

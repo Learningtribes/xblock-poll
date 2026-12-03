@@ -211,9 +211,12 @@ class CSVExportMixin(object):
         if not self.last_export_result or self.last_export_result.get('error') is not None:
             return Response(status=404)
 
+        filename = self.last_export_result.get('report_filename')
+        if not filename:
+            return Response(status=404)
+
         from lms.djangoapps.instructor_task.models import ReportStore  # pylint: disable=import-error
 
-        filename = self.last_export_result['report_filename']
         course_key = getattr(self.scope_ids.usage_id, 'course_key', None)
         report_store = ReportStore.from_config(config_name='GRADES_DOWNLOAD')
         path = report_store.path_to(course_key, filename)
@@ -291,16 +294,11 @@ class PollBase(XBlock, ResourceMixin, PublishEventMixin):
         updated = transform(current)
         if updated is None:
             return
-        serialized = json.dumps(updated)
-        if field is None:
-            XModuleUserStateSummaryField.objects.create(
-                usage_id=usage_key,
-                field_name=field_name,
-                value=serialized,
-            )
-        else:
-            field.value = serialized
-            field.save(force_update=True)
+        XModuleUserStateSummaryField.objects.update_or_create(
+            usage_id=usage_key,
+            field_name=field_name,
+            defaults={'value': json.dumps(updated)},
+        )
 
     def send_vote_event(self, choice_data):
         # Let the LMS know the user has answered the poll.
@@ -783,9 +781,11 @@ class PollBlock(PollBase, CSVExportMixin):
             'tally': detail,
             'total': total,
             'feedback': markdown(self.feedback),
-            'plural': total > 1,
+            'plural': bool(total and total > 1),
             'display_name': self.display_name,
             'any_img': self.any_image(self.answers),
+            # Only staff (View results) can reopen results after Hide results.
+            'can_view_private_results': self.can_view_private_results(),
             # a11y: Transfer block ID to enable creating unique ids for questions and answers in the template
             'block_id': self._get_block_id(),
         }
@@ -1319,8 +1319,10 @@ class SurveyBlock(PollBase, CSVExportMixin):
             'tally': detail,
             'total': total,
             'feedback': markdown(self.feedback),
-            'plural': total > 1,
+            'plural': bool(total and total > 1),
             'block_name': self.block_name,
+            # Only staff (View results) can reopen results after Hide results.
+            'can_view_private_results': self.can_view_private_results(),
             # a11y: Transfer block ID to enable creating unique ids for questions and answers in the template
             'block_id': self._get_block_id()
         }

@@ -9,7 +9,7 @@
   var django = globals.django || (globals.django = {});
 
   
-  django.pluralidx = function (count) { return (count == 1) ? 0 : 1; };
+  django.pluralidx = function (count) { return (count > 1) ? 1 : 0; };
   
 
   
