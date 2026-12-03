@@ -6,7 +6,6 @@ This script is required to run our selenium tests inside the xblock-sdk workbenc
 because the workbench SDK's settings file is not inside any python module.
 """
 
-from __future__ import absolute_import
 
 import logging
 import os

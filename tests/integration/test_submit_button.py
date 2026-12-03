@@ -21,8 +21,6 @@
 # "AGPLv3".  If not, see <http://www.gnu.org/licenses/>.
 #
 
-from __future__ import absolute_import
-
 from tests.integration.base_test import PollBaseTest
 
 
@@ -52,6 +50,6 @@ class TestSubmitButton(PollBaseTest):
         # Make sure that submit button is disabled right away
         self.assertFalse(submit_button.is_enabled())
 
-        self.wait_until_clickable(self.browser.find_element_by_css_selector('.poll-voting-thanks'))
-        # Wait until the ajax request is finished and submit button is enabled
+        # Infinite-submission pages re-enable submit once the vote AJAX settles.
+        self.wait_until_exists('input[name=poll-submit]:enabled')
         self.assertTrue(self.get_submit().is_enabled())

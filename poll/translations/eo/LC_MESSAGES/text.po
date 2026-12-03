@@ -271,10 +271,6 @@ msgstr "Qüéstïön Ⱡ'σяєм ιρѕυм ∂#"
 msgid "Submit"
 msgstr "Süßmït Ⱡ'σяєм ιρѕυ#"
 
-#: poll/public/html/poll.html poll/public/html/survey.html
-msgid "Thank you."
-msgstr "Thänk ýöü. Ⱡ'σяєм ιρѕυм ∂σłσ#"
-
 #: poll/public/html/poll.html
 #, python-format
 msgid ""

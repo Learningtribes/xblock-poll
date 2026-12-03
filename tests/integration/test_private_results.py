@@ -21,8 +21,6 @@
 # "AGPLv3".  If not, see <http://www.gnu.org/licenses/>.
 #
 
-from __future__ import absolute_import
-
 from ddt import ddt, unpack, data
 from selenium.common.exceptions import NoSuchElementException
 
@@ -86,9 +84,11 @@ class TestPrivateResults(PollBaseTest):
         submit = self.get_submit()
         self.assertIn('Submit', submit.get_attribute('outerHTML'))
 
+        count_el = self.browser.find_element_by_css_selector('.poll-current-count')
+        previous_count = self.submission_count_text(count_el)
         self.make_selections(names)
         submit.click()
-        self.wait_until_clickable(self.browser.find_element_by_css_selector('.poll-voting-thanks'))
+        self.wait_for_vote_response(previous_count)
 
         self.assertIn('Submit', submit.get_attribute('outerHTML'))
         # ^ Note that in previous versions, this text would change to "Resubmit",
@@ -125,3 +125,9 @@ class TestPrivateResults(PollBaseTest):
         button.click()
         self.wait_until_exists('.poll-results')
         self.wait_until_exists('.poll-footnote')
+        self.wait_until_exists('.hide-results-button')
+
+        self.browser.find_element_by_css_selector('.hide-results-button').click()
+        self.wait_until_exists('.view-results-button')
+        self.assertTrue(self.browser.find_element_by_css_selector('div.poll-block form').is_displayed())
+        self.assertRaises(NoSuchElementException, self.browser.find_element_by_css_selector, '.poll-results')

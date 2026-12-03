@@ -142,6 +142,7 @@ li.poll-result .poll-image {
     width: 100%;
     border-collapse: collapse;
     border: 0;
+    margin-bottom: 1.5em;
 }
 
 .survey-table td {
@@ -240,27 +241,40 @@ th.survey-answer {
     padding: 0;
 }
 
-.poll-voting-thanks span {
-    margin-top: .25em;
-    margin-bottom: .25em;
-    padding: .5em;
-    display: inline-block;
-    background-color: #e5ebee;
-    color: #e37222;
-}
-
 .poll-hidden {
     display: none;
 }
 
 .poll-submissions-count {
     font-weight: bold;
+    padding-top: 1em;
 }
 
-.view-results-button-wrapper, .export-results-button-wrapper {
+.view-results-button-wrapper,
+.hide-results-button-wrapper {
     margin-bottom: 5px;
     text-align: right;
     cursor: pointer;
+}
+
+.export-results-button-wrapper,
+.poll-actions-button-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    width: 100%;
+    margin-bottom: 5px;
+    cursor: pointer;
+}
+
+/* Keep Submit on the left; Export/Download (and errors) stay on the right. */
+.poll-actions-button-wrapper .input-main {
+    margin-right: auto;
+}
+
+.poll-actions-button-wrapper .export-results-button + .download-results-button {
+    margin-left: 10px;
 }
 
 .poll-block-form-wrapper {

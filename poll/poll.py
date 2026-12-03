@@ -75,17 +75,34 @@ class ResourceMixin(XBlockWithSettingsMixin, ThemableXBlockMixin):
         """ Obtains translation service """
         return self.runtime.service(self, "i18n") or DummyTranslationService()
 
-    def ugettext(self, text):
+    def gettext(self, text):
         """Translate text with the XBlock i18n service."""
         return self.i18n_service.gettext(text)
 
     def get_translation_content(self):
-        try:
-            return self.resource_string('public/js/translations/{lang}/textjs.js'.format(
-                lang=utils.translation.get_language(),
-            ))
-        except IOError:
-            return self.resource_string('public/js/translations/en/textjs.js')
+        """Load XBlock JS i18n catalog when it has real translations.
+
+        Identity catalogs overwrite the platform djangojs gettext and would
+        hide strings such as "Hide results". Prefer the platform catalog in
+        that case.
+        """
+        lang = utils.translation.get_language() or 'en'
+        candidates = []
+        for candidate in (lang, lang.lower().replace('-', '_')):
+            if candidate and candidate not in candidates:
+                candidates.append(candidate)
+
+        for candidate in candidates:
+            try:
+                content = self.resource_string(
+                    'public/js/translations/{lang}/textjs.js'.format(lang=candidate)
+                )
+            except IOError:
+                continue
+            if '/* gettext identity library */' in content:
+                return ''
+            return content
+        return ''
 
     def create_fragment(self, context, template, css, js, js_init):
         frag = Fragment()
@@ -174,22 +191,49 @@ class CSVExportMixin(object):
 
     @property
     def download_url_for_last_report(self):
-        """ Get the URL for the last report, if any """
+        """Return an XBlock handler URL that streams the last export.
+
+        ReportStore localfs stores under GRADES_DOWNLOAD['ROOT_PATH'] but
+        ``storage.url()`` returns ``MEDIA_URL`` paths that Django serves from
+        ``MEDIA_ROOT``, so direct links 404. Serve through a handler instead.
+        """
+        if not self.last_export_result or self.last_export_result.get('error') is not None:
+            return None
+        return self.runtime.handler_url(self, 'csv_download')
+
+    @XBlock.handler
+    def csv_download(self, request, suffix=''):  # pylint: disable=unused-argument
+        """Stream the last exported CSV for staff (avoids broken /media/ links)."""
+        if not self.can_view_private_results():
+            return Response(status=403)
+
+        self.check_pending_export()
+        if not self.last_export_result or self.last_export_result.get('error') is not None:
+            return Response(status=404)
+
+        filename = self.last_export_result.get('report_filename')
+        if not filename:
+            return Response(status=404)
+
         from lms.djangoapps.instructor_task.models import ReportStore  # pylint: disable=import-error
 
-        # Unfortunately this is a bit inefficient due to the ReportStore API
-        if not self.last_export_result or self.last_export_result['error'] is not None:
-            return None
-
-        report_store = ReportStore.from_config(config_name='GRADES_DOWNLOAD')
         course_key = getattr(self.scope_ids.usage_id, 'course_key', None)
-        return dict(report_store.links_for(course_key)).get(self.last_export_result['report_filename'])
+        report_store = ReportStore.from_config(config_name='GRADES_DOWNLOAD')
+        path = report_store.path_to(course_key, filename)
+        if not report_store.storage.exists(path):
+            return Response(status=404)
+
+        with report_store.storage.open(path, 'rb') as report_file:
+            body = report_file.read()
+
+        response = Response(body, content_type='text/csv')
+        response.content_disposition = 'attachment; filename="{}"'.format(filename)
+        return response
 
     def student_module_queryset(self):
-        try:
-            from lms.djangoapps.courseware.models import StudentModule  # pylint: disable=import-error
-        except ImportError:
-            from courseware.models import StudentModule  # pylint: disable=import-error
+        # Must match INSTALLED_APPS 'courseware'; the lms.djangoapps.* path
+        # reloads StudentModule under a second module name and conflicts.
+        from courseware.models import StudentModule  # pylint: disable=import-error
         return StudentModule.objects.select_related('student').filter(
             course_id=self.runtime.course_id,
             module_state_key=self.scope_ids.usage_id,
@@ -233,6 +277,28 @@ class PollBase(XBlock, ResourceMixin, PublishEventMixin):
         default=0, help=_("Number of times the user has sent a submission."), scope=Scope.user_state
     )
     feedback = String(default='', help=_("Text to display after the user votes."))
+
+    @staticmethod
+    def _update_user_state_summary(usage_key, field_name, transform):
+        """Load, transform, and save an XModuleUserStateSummaryField value."""
+        from courseware.models import XModuleUserStateSummaryField  # pylint: disable=import-error
+
+        field = XModuleUserStateSummaryField.objects.filter(
+            usage_id=usage_key,
+            field_name=field_name,
+        ).first()
+        try:
+            current = json.loads(field.value) if field is not None else None
+        except (TypeError, ValueError):
+            current = None
+        updated = transform(current)
+        if updated is None:
+            return
+        XModuleUserStateSummaryField.objects.update_or_create(
+            usage_id=usage_key,
+            field_name=field_name,
+            defaults={'value': json.dumps(updated)},
+        )
 
     def send_vote_event(self, choice_data):
         # Let the LMS know the user has answered the poll.
@@ -294,7 +360,7 @@ class PollBase(XBlock, ResourceMixin, PublishEventMixin):
         if field not in data or not isinstance(data[field], list):
             source_items = []
             result['success'] = False
-            error_message = self.ugettext(
+            error_message = self.gettext(
                 # Translators: {field} is either "answers" or "questions".
                 "'{field}' is not present, or not a JSON array."
             ).format(field=field)
@@ -306,7 +372,7 @@ class PollBase(XBlock, ResourceMixin, PublishEventMixin):
         for item in source_items:
             if not isinstance(item, dict):
                 result['success'] = False
-                error_message = self.ugettext(
+                error_message = self.gettext(
                     # Translators: {noun} is either "Answer" or "Question". {item} identifies the answer or question.
                     "{noun} {item} not a javascript object!"
                 ).format(noun=noun, item=item)
@@ -315,7 +381,7 @@ class PollBase(XBlock, ResourceMixin, PublishEventMixin):
             key = item.get('key', '').strip()
             if not key:
                 result['success'] = False
-                error_message = self.ugettext(
+                error_message = self.gettext(
                     # Translators: {noun} is either "Answer" or "Question". {item} identifies the answer or question.
                     "{noun} {item} contains no key."
                 ).format(noun=noun, item=item)
@@ -326,7 +392,7 @@ class PollBase(XBlock, ResourceMixin, PublishEventMixin):
             if not label:
                 if image and not image_link:
                     result['success'] = False
-                    error_message = self.ugettext(
+                    error_message = self.gettext(
                         # Translators: {noun} is either "Answer" or "Question".
                         # {noun_lower} is the lowercase version of {noun}.
                         "{noun} has no text or img. Please make sure all {noun_lower}s have one or the other, or both."
@@ -337,7 +403,7 @@ class PollBase(XBlock, ResourceMixin, PublishEventMixin):
                     # If there's a bug in the code or the user just forgot to relabel a question,
                     # votes could be accidentally lost if we assume the omission was an
                     # intended deletion.
-                    error_message = self.ugettext(
+                    error_message = self.gettext(
                         # Translators: {noun} is either "Answer" or "Question".
                         # {noun_lower} is the lowercase version of {noun}.
                         "{noun} was added with no label. All {noun_lower}s must have labels. Please check the form. "
@@ -347,7 +413,7 @@ class PollBase(XBlock, ResourceMixin, PublishEventMixin):
             if image_link and not image_alt and self.img_alt_mandatory():
                 result['success'] = False
                 result['errors'].append(
-                    self.ugettext(
+                    self.gettext(
                         "All images must have an alternative text describing the image in a way "
                         "that would allow someone to answer the poll if the image did not load."
                     )
@@ -358,7 +424,7 @@ class PollBase(XBlock, ResourceMixin, PublishEventMixin):
                 items.append([key, label])
 
         if not items:
-            error_message = self.ugettext(
+            error_message = self.gettext(
                 # Translators: "{noun_lower} is either "answer" or "question".
                 "You must include at least one {noun_lower}."
             ).format(noun_lower=noun.lower())
@@ -372,6 +438,10 @@ class PollBase(XBlock, ResourceMixin, PublishEventMixin):
         Checks to see if the user is permitted to vote. This may not be the case if they used up their max_submissions.
         """
         return self.max_submissions == 0 or self.submissions_count < self.max_submissions
+
+    def user_has_voted(self):
+        """Whether the current user has a persisted submission. Subclasses override."""
+        return False
 
     def can_view_private_results(self):
         """
@@ -396,8 +466,22 @@ class PollBase(XBlock, ResourceMixin, PublishEventMixin):
         group_ids = user.groups.values_list('id', flat=True)
         return GroupProfile.objects.filter(group_id__in=group_ids, name__in=group_names).exists()
 
+    def can_open_results(self):
+        """Whether this user may load aggregate results via get_results.
+
+        Staff always may. Learners may only when results are public and they
+        have already voted (so tallies are not available from the DOM/API early).
+        """
+        if self.can_view_private_results():
+            return True
+        return (not self.private_results) and self.user_has_voted()
+
+    def show_view_results_button(self):
+        """Whether the View results control belongs in the student view DOM."""
+        return self.can_open_results()
+
     @staticmethod
-    def get_max_submissions(ugettext, data, result, private_results):
+    def get_max_submissions(gettext, data, result, private_results):
         """
         Gets the value of 'max_submissions' from studio submitted AJAX data, and checks for conflicts
         with private_results, which may not be False when max_submissions is not 1, since that would mean
@@ -408,12 +492,12 @@ class PollBase(XBlock, ResourceMixin, PublishEventMixin):
         except (ValueError, KeyError):
             max_submissions = 1
             result['success'] = False
-            result['errors'].append(ugettext('Maximum Submissions missing or not an integer.'))
+            result['errors'].append(gettext('Maximum Submissions missing or not an integer.'))
 
         # Better to send an error than to confuse the user by thinking this would work.
         if (max_submissions != 1) and not private_results:
             result['success'] = False
-            result['errors'].append(ugettext("Private results may not be False when Maximum Submissions is not 1."))
+            result['errors'].append(gettext("Private results may not be False when Maximum Submissions is not 1."))
         return max_submissions
 
     @classmethod
@@ -432,7 +516,7 @@ class PollBase(XBlock, ResourceMixin, PublishEventMixin):
         def wrapper(self, request_json, suffix=''):
             response = json.dumps(func(self, request_json, suffix))
             response = replace_static_urls(response, course_id=self.runtime.course_id)
-            return Response(response, content_type='application/json')
+            return Response(response, content_type='application/json', charset='utf8')
 
         if HAS_STATIC_REPLACE:
             # Only use URL translation if it is available
@@ -629,13 +713,10 @@ class PollBlock(PollBase, CSVExportMixin):
             'max_submissions': self.max_submissions,
             'submissions_count': self.submissions_count,
             'can_view_private_results': self.can_view_private_results(),
+            'show_view_results': self.show_view_results_button(),
             # a11y: Transfer block ID to enable creating unique ids for questions and answers in the template
             'block_id': self._get_block_id(),
         })
-
-        if choice:
-            detail, total = self.tally_detail()
-            context.update({'tally': detail, 'total': total, 'plural': total > 1})
 
         return self.create_fragment(
             context, "public/html/poll.html", "public/css/poll.css",
@@ -662,10 +743,11 @@ class PollBlock(PollBase, CSVExportMixin):
         """
         response = {
             'choice': self.get_choice(),
-            'tally': self.tally,
-            'tally_count': self.tally_count,
             'submissions_count': self.submissions_count,
         }
+        if self.can_open_results():
+            response['tally'] = self.tally
+            response['tally_count'] = self.tally_count
 
         return Response(
             json.dumps(response),
@@ -703,21 +785,28 @@ class PollBlock(PollBase, CSVExportMixin):
             ],
         }
 
+    def user_has_voted(self):
+        return bool(self.get_choice())
+
     @PollBase.static_replace_json_handler
     def get_results(self, data, suffix=''):
-        if self.private_results and not self.can_view_private_results():
-            detail, total = {}, None
-        else:
+        allowed = self.can_open_results()
+        if allowed:
             self.publish_event_from_dict(self.event_namespace + '.view_results', {})
             detail, total = self.tally_detail()
+        else:
+            detail, total = {}, None
         return {
+            'authorized': allowed,
             'question': markdown(self.question),
             'tally': detail,
             'total': total,
             'feedback': markdown(self.feedback),
-            'plural': total > 1,
+            'plural': bool(total and total > 1),
             'display_name': self.display_name,
             'any_img': self.any_image(self.answers),
+            # Hide is shown whenever this user is allowed to see these results.
+            'show_hide_results': allowed,
             # a11y: Transfer block ID to enable creating unique ids for questions and answers in the template
             'block_id': self._get_block_id(),
         }
@@ -730,6 +819,52 @@ class PollBlock(PollBase, CSVExportMixin):
             return
         self.tally_count = sum(int(v) for v in self.tally.values())
 
+    def clear_student_state(self, user_id, course_id, item_id, requesting_user_id):  # pylint: disable=unused-argument
+        """Rebuild the shared tally after staff deletes a learner's state.
+
+        Votes live in Scope.user_state (StudentModule); the aggregate tally is
+        Scope.user_state_summary. Deleting StudentModule alone leaves the tally
+        stale, so recount from every remaining StudentModule (excluding this user).
+        """
+        from courseware.models import StudentModule  # pylint: disable=import-error
+        from opaque_keys.edx.keys import CourseKey, UsageKey  # pylint: disable=import-error
+        from student.models import user_by_anonymous_id  # pylint: disable=import-error
+
+        user = user_by_anonymous_id(user_id)
+        usage_key = UsageKey.from_string(item_id)
+        course_key = CourseKey.from_string(str(course_id))
+        answer_keys = [key for key, _value in self.answers]
+        tally = {key: 0 for key in answer_keys}
+        tally_count = 0
+
+        modules = StudentModule.objects.filter(
+            course_id=course_key,
+            module_state_key=usage_key,
+        )
+        if user is not None:
+            modules = modules.exclude(student_id=user.id)
+
+        for student_module in modules.iterator():
+            try:
+                state = json.loads(student_module.state or '{}')
+            except (TypeError, ValueError):
+                continue
+            choice = state.get('choice')
+            if not choice:
+                continue
+            if not isinstance(choice, (list, tuple)):
+                choice = [choice]
+            counted = False
+            for key in choice:
+                if key in tally:
+                    tally[key] += 1
+                    counted = True
+            if counted:
+                tally_count += 1
+
+        self._update_user_state_summary(usage_key, 'tally', lambda _current: tally)
+        self._update_user_state_summary(usage_key, 'tally_count', lambda _current: tally_count)
+
     @XBlock.json_handler
     def vote(self, data, suffix=''):
         """
@@ -738,12 +873,14 @@ class PollBlock(PollBase, CSVExportMixin):
         result = {'success': False, 'errors': []}
         old_choice = self.get_choice()
         if old_choice and not self.private_results:
-            result['errors'].append(self.ugettext('You have already voted in this poll.'))
+            result['errors'].append(self.gettext('You have already voted in this poll.'))
+            result['can_vote'] = False
             return result
         try:
             choice = data['choice']
         except KeyError:
-            result['errors'].append(self.ugettext('Answer not included with request.'))
+            result['errors'].append(self.gettext('Answer not included with request.'))
+            result['can_vote'] = self.can_vote()
             return result
         answers_dict = OrderedDict(self.answers)
 
@@ -755,11 +892,12 @@ class PollBlock(PollBase, CSVExportMixin):
                     raise KeyError(c)
         except KeyError as err:
             result['errors'].append(
-                self.ugettext(
+                self.gettext(
                     # Translators: {choice} uniquely identifies a specific answer belonging to a poll or survey.
                     'No key "{choice}" in answers table.'
                 ).format(choice=err)
             )
+            result['can_vote'] = self.can_vote()
             return result
 
         self.patch_tally_count()
@@ -769,7 +907,8 @@ class PollBlock(PollBase, CSVExportMixin):
             self.submissions_count = 0
 
         if not self.can_vote():
-            result['errors'].append(self.ugettext('You have already voted as many times as you are allowed.'))
+            result['errors'].append(self.gettext('You have already voted as many times as you are allowed.'))
+            result['can_vote'] = False
             return result
 
         self.clean_tally()
@@ -796,14 +935,14 @@ class PollBlock(PollBase, CSVExportMixin):
         private_results = bool(data.get('private_results', False))
         multiple_choices = bool(data.get('multiple_choices', False))
 
-        max_submissions = self.get_max_submissions(self.ugettext, data, result, private_results)
+        max_submissions = self.get_max_submissions(self.gettext, data, result, private_results)
 
         display_name = data.get('display_name', '').strip()
         if not question:
-            result['errors'].append(self.ugettext("You must specify a question."))
+            result['errors'].append(self.gettext("You must specify a question."))
             result['success'] = False
 
-        answers = self.gather_items(data, result, self.ugettext('Answer'), 'answers')
+        answers = self.gather_items(data, result, self.gettext('Answer'), 'answers')
 
         if not result['success']:
             return result
@@ -954,6 +1093,7 @@ class SurveyBlock(PollBase, CSVExportMixin):
             'submissions_count': self.submissions_count,
             'max_submissions': self.max_submissions,
             'can_view_private_results': self.can_view_private_results(),
+            'show_view_results': self.show_view_results_button(),
             # a11y: Transfer block ID to enable creating unique ids for questions and answers in the template
             'block_id': self._get_block_id(),
         })
@@ -983,9 +1123,10 @@ class SurveyBlock(PollBase, CSVExportMixin):
         """
         response = {
             'choices': self.get_choices(),
-            'tally': self.tally,
             'submissions_count': self.submissions_count,
         }
+        if self.can_open_results():
+            response['tally'] = self.tally
 
         return Response(
             json.dumps(response),
@@ -1137,6 +1278,43 @@ class SurveyBlock(PollBase, CSVExportMixin):
         self.choices = None
         self.save()
 
+    def clear_student_state(self, user_id, course_id, item_id, requesting_user_id):  # pylint: disable=unused-argument
+        """Rebuild the shared tally after staff deletes a learner's state."""
+        from courseware.models import StudentModule  # pylint: disable=import-error
+        from opaque_keys.edx.keys import CourseKey, UsageKey  # pylint: disable=import-error
+        from student.models import user_by_anonymous_id  # pylint: disable=import-error
+
+        user = user_by_anonymous_id(user_id)
+        usage_key = UsageKey.from_string(item_id)
+        course_key = CourseKey.from_string(str(course_id))
+        answer_keys = [key for key, _value in self.answers]
+        question_keys = [key for key, _value in self.questions]
+        tally = {
+            question_key: {answer_key: 0 for answer_key in answer_keys}
+            for question_key in question_keys
+        }
+
+        modules = StudentModule.objects.filter(
+            course_id=course_key,
+            module_state_key=usage_key,
+        )
+        if user is not None:
+            modules = modules.exclude(student_id=user.id)
+
+        for student_module in modules.iterator():
+            try:
+                state = json.loads(student_module.state or '{}')
+            except (TypeError, ValueError):
+                continue
+            choices = state.get('choices')
+            if not isinstance(choices, dict):
+                continue
+            for question_key, answer_key in choices.items():
+                if question_key in tally and answer_key in tally[question_key]:
+                    tally[question_key][answer_key] += 1
+
+        self._update_user_state_summary(usage_key, 'tally', lambda _current: tally)
+
     def get_choices(self):
         """
         Gets the user's choices, if they're still valid.
@@ -1154,22 +1332,29 @@ class SurveyBlock(PollBase, CSVExportMixin):
                 return None
         return self.choices
 
+    def user_has_voted(self):
+        return self.get_choices() is not None
+
     @PollBase.static_replace_json_handler
     def get_results(self, data, suffix=''):
-        if self.private_results and not self.can_view_private_results():
-            detail, total = {}, None
-        else:
+        allowed = self.can_open_results()
+        if allowed:
             self.publish_event_from_dict(self.event_namespace + '.view_results', {})
             detail, total = self.tally_detail()
+        else:
+            detail, total = {}, None
         return {
+            'authorized': allowed,
             'answers': [
                 {'key': key, 'label': label} for key, label in self.answers
             ],
             'tally': detail,
             'total': total,
             'feedback': markdown(self.feedback),
-            'plural': total > 1,
+            'plural': bool(total and total > 1),
             'block_name': self.block_name,
+            # Hide is shown whenever this user is allowed to see these results.
+            'show_hide_results': allowed,
             # a11y: Transfer block ID to enable creating unique ids for questions and answers in the template
             'block_id': self._get_block_id()
         }
@@ -1206,7 +1391,7 @@ class SurveyBlock(PollBase, CSVExportMixin):
         choices = self.get_choices()
         if choices and not self.private_results:
             result['success'] = False
-            result['errors'].append(self.ugettext("You have already voted in this poll."))
+            result['errors'].append(self.gettext("You have already voted in this poll."))
 
         if not choices:
             # Reset submissions count if choices are bogus.
@@ -1214,14 +1399,14 @@ class SurveyBlock(PollBase, CSVExportMixin):
 
         if not self.can_vote():
             result['success'] = False
-            result['errors'].append(self.ugettext('You have already voted as many times as you are allowed.'))
+            result['errors'].append(self.gettext('You have already voted as many times as you are allowed.'))
 
         # Make sure the user has included all questions, and hasn't included
         # anything extra, which might indicate the questions have changed.
         if not sorted(data.keys()) == sorted(questions.keys()):
             result['success'] = False
             result['errors'].append(
-                self.ugettext(
+                self.gettext(
                     "Not all questions were included, or unknown questions were included. "
                     "Try refreshing and trying again."
                 )
@@ -1232,14 +1417,14 @@ class SurveyBlock(PollBase, CSVExportMixin):
             if value not in answers.keys():
                 result['success'] = False
                 result['errors'].append(
-                    self.ugettext(
+                    self.gettext(
                         # Translators: {answer_key} uniquely identifies a specific answer belonging to a poll or survey.
                         # {question_key} uniquely identifies a specific question belonging to a poll or survey.
                         "Found unknown answer '{answer_key}' for question key '{question_key}'"
                     ).format(answer_key=key, question_key=value))
 
         if not result['success']:
-            result['can_vote'] = self.can_vote()
+            result['can_vote'] = self.can_vote() and not (choices and not self.private_results)
             return result
 
         # Record the vote!
@@ -1265,10 +1450,10 @@ class SurveyBlock(PollBase, CSVExportMixin):
         feedback = data.get('feedback', '').strip()
         block_name = data.get('display_name', '').strip()
         private_results = bool(data.get('private_results', False))
-        max_submissions = self.get_max_submissions(self.ugettext, data, result, private_results)
+        max_submissions = self.get_max_submissions(self.gettext, data, result, private_results)
 
-        answers = self.gather_items(data, result, self.ugettext('Answer'), 'answers', image=False)
-        questions = self.gather_items(data, result, self.ugettext('Question'), 'questions')
+        answers = self.gather_items(data, result, self.gettext('Answer'), 'answers', image=False)
+        questions = self.gather_items(data, result, self.gettext('Question'), 'questions')
 
         if not result['success']:
             return result

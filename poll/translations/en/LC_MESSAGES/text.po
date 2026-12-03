@@ -213,19 +213,6 @@ msgstr ""
 msgid "Submit"
 msgstr ""
 
-#: poll/public/html/poll.html:40 poll/public/html/survey.html:55
-msgid "Thank you."
-msgstr ""
-
-#: poll/public/html/poll.html:44
-#, python-format
-msgid ""
-"\n"
-"        You have used %(submissions_count_s)s out of %(max_submissions_s)s "
-"submissions.\n"
-"      "
-msgstr ""
-
 #: poll/public/html/poll.html:52 poll/public/html/poll_edit.html:27
 #: poll/public/html/survey.html:64
 msgid "Feedback"
@@ -359,11 +346,8 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: poll/public/html/survey.html:57
+#: poll/public/html/poll.html
+#: poll/public/html/survey.html
 #, python-format
-msgid ""
-"\n"
-"                You have used %(submissions_count_s)s out of "
-"%(max_submissions_s)s submissions.\n"
-"            "
+msgid "You have used <span class=\"poll-current-count\">%(submissions_count_s)s</span> out of <span class=\"poll-max-submissions\">%(max_submissions_s)s</span> submissions."
 msgstr ""

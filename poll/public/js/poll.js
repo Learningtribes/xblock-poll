@@ -10,8 +10,8 @@ function PollUtil (runtime, element, pollType) {
         this.tallyURL = runtime.handlerUrl(element, 'get_results');
         this.csv_url= runtime.handlerUrl(element, 'csv_export');
         this.votedUrl = runtime.handlerUrl(element, 'student_voted');
-        this.submit = $('input[type=button]', element);
-        this.answers = $('input[type=radio]', element);
+        this.submit = $('input.input-main[name="poll-submit"]', element);
+        this.answers = $('input[type=radio], input[type=checkbox][name="choice"]', element);
         this.errorMessage = $('.error-message', element);
 
         PollCommonUtil.init(Handlebars);
@@ -30,14 +30,23 @@ function PollUtil (runtime, element, pollType) {
         return this.shouldDisplayResults();
     };
 
+    this.canVote = function () {
+        return $('div.poll-block', element).attr('data-can-vote') === '1';
+    };
+
+    this.disableAllInputs = function () {
+        // Survey options use display:none radios with custom label UI; prop()
+        // plus aria-disabled keeps both native and themed controls inert.
+        $('input[type=radio], input[type=checkbox]', element).prop('disabled', true);
+        self.disableSubmit();
+        $('.survey-option', element).attr('aria-disabled', 'true');
+    };
+
     this.pollInit = function(){
         // Initialization function for PollBlocks.
         self.submit.on('click', function () {
             // Disable the submit button to avoid multiple clicks
             self.disableSubmit();
-            const $thanks = element.querySelector('.poll-voting-thanks')
-            $thanks?.classList.add('poll-hidden')
-            $thanks?.removeAttribute('style')
 
             const choice = Array.from(element.querySelectorAll('input[name="choice"]:checked')).map((el) => el.value)
             $.ajax({
@@ -47,26 +56,24 @@ function PollUtil (runtime, element, pollType) {
                 success: self.onSubmit
             });
         });
-        // If the user has already reached their maximum submissions, all inputs should be disabled.
-        if (!$('div.poll-block', element).data('can-vote')) {
-            element.querySelectorAll('input').forEach(el => el.setAttribute('disabled', true))
+        if (!self.canVote()) {
+            self.disableAllInputs();
+            return;
         }
         // If the user has refreshed the page, they may still have an answer
         // selected and the submit button should be enabled.
         if (!$('input[name="choice"]:checked', element).val()) {
             $('input[name="choice"]', element).on("change", self.enableSubmit);
-        } else if ($('div.poll-block', element).data('can-vote')) {
+        } else {
             self.enableSubmit();
         }
     };
 
     this.surveyInit = function () {
         // Initialization function for Survey Blocks
-
-        // If the user is unable to vote, disable input.
-        if (! $('div.poll-block', element).data('can-vote')) {
-            $('input', element).attr('disabled', true);
-            return
+        if (!self.canVote()) {
+            self.disableAllInputs();
+            return;
         }
         self.answers.on("change", self.verifyAll);
         self.submit.on('click', function () {
@@ -124,33 +131,57 @@ function PollUtil (runtime, element, pollType) {
         }
     };
 
+    this.ensureViewResultsButton = function () {
+        // Public learners only get View results after voting; inject if missing.
+        var $wrapper = $('.view-results-button-wrapper', element);
+        if (!$wrapper.length) {
+            $wrapper = $('<div class="view-results-button-wrapper"></div>');
+            $('<button type="button" class="view-results-button"></button>')
+                .text(PollCommonUtil.gettext('View results'))
+                .appendTo($wrapper);
+            $('.poll-results-panel', element).after($wrapper);
+            self.viewResultsButton = $('.view-results-button', element);
+            self.viewResultsButton.on('click', self.getResults);
+        }
+        return $wrapper;
+    };
+
     this.onSubmit = function (data) {
         // Fetch the results from the server and render them.
         if (!data['success']) {
-            alert(data['errors'].join('\n'));
+            // Rejected votes never open results; only lock the form when the server says can_vote is false.
+            alert((data['errors'] || []).join('\n'));
+            if (data['can_vote'] === false) {
+                $('div.poll-block', element).attr('data-can-vote', '');
+                self.disableAllInputs();
+            } else {
+                self.submit.removeAttr('disabled');
+            }
+            return;
         }
         var can_vote = data['can_vote'];
         $('.poll-current-count', element).text(data['submissions_count']);
+        if (data['max_submissions'] != null) {
+            $('.poll-max-submissions', element).text(data['max_submissions']);
+        }
         if (data['max_submissions'] > 1) {
             $('.poll-submissions-count', element).show();
         }
+        // Exhausted learners must not regain editable inputs after Hide results.
+        if (can_vote === false) {
+            $('div.poll-block', element).attr('data-can-vote', '');
+            self.disableAllInputs();
+        }
         if ($('div.poll-block', element).data('private')) {
-            // User may be changing their vote. Give visual feedback that it was accepted.
-            var thanks = $('.poll-voting-thanks', element);
-            thanks.removeClass('poll-hidden');
-            thanks.fadeOut(0).fadeIn('slow', 'swing');
+            // User may be changing their vote; show instructor feedback when present.
             $('.poll-feedback-container', element).removeClass('poll-hidden');
-            if (!can_vote) {
-                // Disable all types of input within the element,
-                // Radio button choices and the submit button.
-                $('input', element).attr('disabled', true);
-            } else {
-                // Enable the submit button.
+            if (can_vote) {
                 self.enableSubmit();
             }
             return;
         }
-        // Used if results are not private, to show the user how other students voted.
+        // Public: one submission, then results; View/Hide toggle afterwards.
+        self.ensureViewResultsButton();
         self.getResults();
     };
 
@@ -194,8 +225,18 @@ function PollUtil (runtime, element, pollType) {
         window.location = exportStatus.download_url;
     };
 
+    this.hideResults = function () {
+        // Restore the question form without a full page refresh.
+        $('.poll-results-panel', element).addClass('poll-hidden').empty();
+        $('.poll-block-form-wrapper', element).show();
+        self.ensureViewResultsButton().show();
+        self.submit.removeClass('poll-hidden');
+        self.viewResultsButton.focus();
+    };
+
     this.getResults = function () {
-        // Used if results are not private, to show the user how other students voted.
+        // Load aggregate results only when the server authorizes this user.
+        // Keep the form in the DOM so "Hide results" can restore it.
         function adjustGaugeBackground() {
             // Adjust the height of the grey background of the the percentage gauges.  This
             // couldn't be achieved with CSS.
@@ -228,7 +269,15 @@ function PollUtil (runtime, element, pollType) {
             url: self.tallyURL,
             data: JSON.stringify({}),
             success: function (data) {
-                $('div.poll-block', element).html(self.resultsTemplate(data));
+                if (data.authorized === false) {
+                    return;
+                }
+                var $panel = $('.poll-results-panel', element);
+                $panel.html(self.resultsTemplate(data)).removeClass('poll-hidden');
+                $('.poll-block-form-wrapper', element).hide();
+                $('.view-results-button-wrapper', element).hide();
+                self.submit.addClass('poll-hidden');
+                $('.hide-results-button', element).on('click', self.hideResults);
                 $('.poll-results-wrapper', element).focus();
                 whenImagesLoaded(adjustGaugeBackground);
             }
@@ -251,11 +300,13 @@ function PollUtil (runtime, element, pollType) {
         // If the submit button doesn't exist, the user has already
         // selected a choice. Render results instead of initializing machinery.
         if (data['voted'] && ! data['private_results']) {
-            self.onSubmit({'success': true});
+            self.onSubmit({'success': true, 'can_vote': false});
             $('.poll-block-form-wrapper', element).hide();
+            self.submit.addClass('poll-hidden');
         }
         else {
             $('.poll-block-form-wrapper', element).show();
+            self.submit.removeClass('poll-hidden');
             var max_submissions = parseInt($('.poll-max-submissions', element).text());
             var current_count = parseInt($('.poll-current-count', element).text());
             if (max_submissions > 1 && current_count > 0) {
