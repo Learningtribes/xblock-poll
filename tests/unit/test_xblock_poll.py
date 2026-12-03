@@ -89,13 +89,69 @@ class TestPollBlock(unittest.TestCase):
                 make_request('', method='GET')
             ).body.decode('utf-8')
         )
-        expected_response = {
-            u'choice': [],
-            u'submissions_count': 5,
-            u'tally': {'R': 0, 'B': 0, 'G': 0, 'O': 0},
-            u'tally_count': 0,
-        }
-        self.assertEqual(response, expected_response)
+        self.assertEqual(response, {u'choice': [], u'submissions_count': 5})
+
+    def _get_user_state(self):
+        return json.loads(
+            self.poll_block.handle(
+                'student_view_user_state',
+                make_request('', method='GET')
+            ).body.decode('utf-8')
+        )
+
+    def test_student_view_user_state_hides_tally_from_unauthorized(self):
+        self.poll_block.tally = {'R': 2, 'B': 0, 'G': 0, 'O': 0}
+        self.poll_block.tally_count = 2
+        with patch.object(self.poll_block, 'can_view_private_results', return_value=False):
+            self.poll_block.private_results = True
+            self.poll_block.choice = ['R']
+            self.assertNotIn('tally', self._get_user_state())
+            self.assertNotIn('tally_count', self._get_user_state())
+            self.poll_block.private_results = False
+            self.poll_block.choice = []
+            self.assertNotIn('tally', self._get_user_state())
+
+    def test_student_view_user_state_includes_tally_when_authorized(self):
+        self.poll_block.tally = {'R': 2, 'B': 0, 'G': 0, 'O': 0}
+        self.poll_block.tally_count = 2
+        with patch.object(self.poll_block, 'can_view_private_results', return_value=False):
+            self.poll_block.private_results = False
+            self.poll_block.choice = ['R']
+            state = self._get_user_state()
+        self.assertEqual(state['tally'], {'R': 2, 'B': 0, 'G': 0, 'O': 0})
+        self.assertEqual(state['tally_count'], 2)
+        with patch.object(self.poll_block, 'can_view_private_results', return_value=True):
+            self.poll_block.private_results = True
+            self.poll_block.choice = []
+            self.assertIn('tally', self._get_user_state())
+
+    def _vote(self, payload):
+        return json.loads(
+            self.poll_block.handle('vote', make_request(json.dumps(payload))).body.decode('utf-8')
+        )
+
+    def test_vote_error_reports_can_vote_false_for_public_revote(self):
+        self.poll_block.private_results = False
+        self.poll_block.choice = ['R']
+        result = self._vote({'choice': 'B'})
+        self.assertFalse(result['success'])
+        self.assertIs(result['can_vote'], False)
+
+    def test_vote_error_reports_can_vote_false_when_exhausted(self):
+        self.poll_block.private_results = True
+        self.poll_block.max_submissions = 2
+        self.poll_block.choice = ['R']
+        self.poll_block.submissions_count = 2
+        result = self._vote({'choice': 'B'})
+        self.assertFalse(result['success'])
+        self.assertIs(result['can_vote'], False)
+
+    def test_vote_validation_errors_report_can_vote_true_when_not_exhausted(self):
+        self.poll_block.submissions_count = 0
+        for payload in ({}, {'choice': 'nope'}):
+            result = self._vote(payload)
+            self.assertFalse(result['success'])
+            self.assertIs(result['can_vote'], True)
 
     def test_list_or_string_accepts_text(self):
         """Legacy scalar choices remain readable on Python 2 and Python 3."""
@@ -347,16 +403,52 @@ class TestSurveyBlock(unittest.TestCase):
                 make_request('', method='GET')
             ).body
         )
-        expected_response = {
-            u'choices': None,
-            u'submissions_count': 5,
-            u'tally': {
-                u'enjoy': {u'M': 0, u'N': 0, u'Y': 0},
-                u'learn': {u'M': 0, u'N': 0, u'Y': 0},
-                u'recommend': {u'M': 0, u'N': 0, u'Y': 0},
-            },
-        }
-        self.assertEqual(response, expected_response)
+        self.assertEqual(response, {u'choices': None, u'submissions_count': 5})
+
+    def _get_user_state(self):
+        return json.loads(
+            self.survey_block.handle(
+                'student_view_user_state',
+                make_request('', method='GET')
+            ).body.decode('utf-8')
+        )
+
+    def test_student_view_user_state_hides_tally_from_unauthorized(self):
+        with patch.object(self.survey_block, 'can_view_private_results', return_value=False):
+            self.survey_block.private_results = True
+            self.assertNotIn('tally', self._get_user_state())
+            self.survey_block.private_results = False
+            self.assertNotIn('tally', self._get_user_state())
+
+    def test_student_view_user_state_includes_tally_when_authorized(self):
+        answers = {'enjoy': 'Y', 'recommend': 'N', 'learn': 'M'}
+        with patch.object(self.survey_block, 'can_view_private_results', return_value=False):
+            self.survey_block.private_results = False
+            self.survey_block.choices = answers
+            self.assertIn('tally', self._get_user_state())
+        with patch.object(self.survey_block, 'can_view_private_results', return_value=True):
+            self.survey_block.private_results = True
+            self.survey_block.choices = {}
+            self.assertIn('tally', self._get_user_state())
+
+    def _vote(self, payload):
+        return json.loads(
+            self.survey_block.handle('vote', make_request(json.dumps(payload))).body.decode('utf-8')
+        )
+
+    def test_vote_error_reports_can_vote_false_for_public_revote(self):
+        self.survey_block.private_results = False
+        self.survey_block.choices = {'enjoy': 'Y', 'recommend': 'N', 'learn': 'M'}
+        self.survey_block.submissions_count = 0
+        result = self._vote({'enjoy': 'N', 'recommend': 'N', 'learn': 'N'})
+        self.assertFalse(result['success'])
+        self.assertIs(result['can_vote'], False)
+
+    def test_vote_validation_error_reports_can_vote_true_when_not_exhausted(self):
+        self.survey_block.submissions_count = 0
+        result = self._vote({'enjoy': 'Y'})
+        self.assertFalse(result['success'])
+        self.assertIs(result['can_vote'], True)
 
     def test_clear_student_state_rebuilds_tally_excluding_user(self):
         """Staff delete recounts remaining survey choices into the shared tally."""

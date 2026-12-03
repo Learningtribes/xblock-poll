@@ -718,10 +718,6 @@ class PollBlock(PollBase, CSVExportMixin):
             'block_id': self._get_block_id(),
         })
 
-        if choice:
-            detail, total = self.tally_detail()
-            context.update({'tally': detail, 'total': total, 'plural': total > 1})
-
         return self.create_fragment(
             context, "public/html/poll.html", "public/css/poll.css",
             "public/js/poll.js", "PollBlock")
@@ -747,10 +743,11 @@ class PollBlock(PollBase, CSVExportMixin):
         """
         response = {
             'choice': self.get_choice(),
-            'tally': self.tally,
-            'tally_count': self.tally_count,
             'submissions_count': self.submissions_count,
         }
+        if self.can_open_results():
+            response['tally'] = self.tally
+            response['tally_count'] = self.tally_count
 
         return Response(
             json.dumps(response),
@@ -877,11 +874,13 @@ class PollBlock(PollBase, CSVExportMixin):
         old_choice = self.get_choice()
         if old_choice and not self.private_results:
             result['errors'].append(self.gettext('You have already voted in this poll.'))
+            result['can_vote'] = False
             return result
         try:
             choice = data['choice']
         except KeyError:
             result['errors'].append(self.gettext('Answer not included with request.'))
+            result['can_vote'] = self.can_vote()
             return result
         answers_dict = OrderedDict(self.answers)
 
@@ -898,6 +897,7 @@ class PollBlock(PollBase, CSVExportMixin):
                     'No key "{choice}" in answers table.'
                 ).format(choice=err)
             )
+            result['can_vote'] = self.can_vote()
             return result
 
         self.patch_tally_count()
@@ -908,6 +908,7 @@ class PollBlock(PollBase, CSVExportMixin):
 
         if not self.can_vote():
             result['errors'].append(self.gettext('You have already voted as many times as you are allowed.'))
+            result['can_vote'] = False
             return result
 
         self.clean_tally()
@@ -1122,9 +1123,10 @@ class SurveyBlock(PollBase, CSVExportMixin):
         """
         response = {
             'choices': self.get_choices(),
-            'tally': self.tally,
             'submissions_count': self.submissions_count,
         }
+        if self.can_open_results():
+            response['tally'] = self.tally
 
         return Response(
             json.dumps(response),
@@ -1422,7 +1424,7 @@ class SurveyBlock(PollBase, CSVExportMixin):
                     ).format(answer_key=key, question_key=value))
 
         if not result['success']:
-            result['can_vote'] = self.can_vote()
+            result['can_vote'] = self.can_vote() and not (choices and not self.private_results)
             return result
 
         # Record the vote!

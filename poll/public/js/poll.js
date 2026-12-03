@@ -149,9 +149,14 @@ function PollUtil (runtime, element, pollType) {
     this.onSubmit = function (data) {
         // Fetch the results from the server and render them.
         if (!data['success']) {
-            // Vote errors omit can_vote; do not treat that as exhausted or open results.
+            // Rejected votes never open results; only lock the form when the server says can_vote is false.
             alert((data['errors'] || []).join('\n'));
-            self.submit.removeAttr('disabled');
+            if (data['can_vote'] === false) {
+                $('div.poll-block', element).attr('data-can-vote', '');
+                self.disableAllInputs();
+            } else {
+                self.submit.removeAttr('disabled');
+            }
             return;
         }
         var can_vote = data['can_vote'];
@@ -217,7 +222,7 @@ function PollUtil (runtime, element, pollType) {
         });
     };
     this.downloadCsv = function() {
-        window.open(exportStatus.download_url, '_blank');
+        window.location = exportStatus.download_url;
     };
 
     this.hideResults = function () {
