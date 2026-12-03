@@ -18,11 +18,14 @@
   django.catalog = {
     "Results": "\u7ed3\u679c",
     "Hide results": "\u9690\u85cf\u7ed3\u679c",
+    "View results": "\u67e5\u770b\u7ed3\u679c",
     "Feedback": "\u53cd\u9988",
     "Submit": "\u63d0\u4ea4",
     "Poll": "\u6295\u7968",
     "Survey": "\u8c03\u67e5",
-    "Results gathered from {total} respondent.": "\u4ece {total} \u4f4d\u53d7\u8bbf\u8005\u6536\u96c6\u5230\u7684\u7ed3\u679c\u3002"
+    "Results gathered from {total} respondent.": [
+      "\u4ece {total} \u4f4d\u53d7\u8bbf\u8005\u6536\u96c6\u5230\u7684\u7ed3\u679c\u3002"
+    ]
   };
 
   django.gettext = function (msgid) {

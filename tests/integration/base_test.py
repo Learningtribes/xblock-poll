@@ -51,11 +51,16 @@ class PollBaseTest(SeleniumBaseTest):
         for name in names:
             self.browser.find_element_by_css_selector('input[name="%s"]' % name).click()
 
+    @staticmethod
+    def submission_count_text(count_el):
+        """Read .poll-current-count even when its parent is display:none (Selenium .text is empty)."""
+        return (count_el.get_attribute('textContent') or '').strip()
+
     def wait_for_vote_response(self, previous_count):
         """Wait until onSubmit updates .poll-current-count after a vote AJAX."""
         count_el = self.browser.find_element_by_css_selector('.poll-current-count')
         WebDriverWait(self.browser, self.timeout).until(
-            lambda _: count_el.text.strip() != previous_count
+            lambda _: self.submission_count_text(count_el) != previous_count
         )
 
     def do_submit(self, names):
@@ -64,7 +69,7 @@ class PollBaseTest(SeleniumBaseTest):
         """
         self.make_selections(names)
         count_el = self.browser.find_element_by_css_selector('.poll-current-count')
-        previous_count = count_el.text.strip()
+        previous_count = self.submission_count_text(count_el)
         self.get_submit().click()
         self.wait_for_vote_response(previous_count)
 

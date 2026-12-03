@@ -15,6 +15,12 @@ msgstr "结果"
 msgid "Hide results"
 msgstr "隐藏结果"
 
+#: poll/public/html/poll.html
+#: poll/public/html/survey.html
+#: poll/public/js/poll.js
+msgid "View results"
+msgstr "查看结果"
+
 #: poll/public/handlebars/poll_results.handlebars
 #: poll/public/handlebars/survey_results.handlebars
 msgid "Feedback"

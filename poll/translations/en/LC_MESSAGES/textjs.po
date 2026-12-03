@@ -28,6 +28,12 @@ msgstr ""
 msgid "Hide results"
 msgstr ""
 
+#: poll/public/html/poll.html
+#: poll/public/html/survey.html
+#: poll/public/js/poll.js
+msgid "View results"
+msgstr ""
+
 #: poll/public/handlebars/poll_studio.handlebars:6
 msgid "move poll up"
 msgstr ""

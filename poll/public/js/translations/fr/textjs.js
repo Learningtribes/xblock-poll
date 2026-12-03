@@ -18,6 +18,7 @@
   django.catalog = {
     "Results": "R\u00e9sultats",
     "Hide results": "Masquer les r\u00e9sultats",
+    "View results": "Voir les r\u00e9sultats",
     "Feedback": "Retour",
     "Submit": "Soumettre",
     "Poll": "Sondage",

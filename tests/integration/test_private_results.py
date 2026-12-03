@@ -85,7 +85,7 @@ class TestPrivateResults(PollBaseTest):
         self.assertIn('Submit', submit.get_attribute('outerHTML'))
 
         count_el = self.browser.find_element_by_css_selector('.poll-current-count')
-        previous_count = count_el.text.strip()
+        previous_count = self.submission_count_text(count_el)
         self.make_selections(names)
         submit.click()
         self.wait_for_vote_response(previous_count)

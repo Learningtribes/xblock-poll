@@ -131,23 +131,13 @@ function PollUtil (runtime, element, pollType) {
         }
     };
 
-    this.pollGettext = function (str) {
-        if (window.PollXBlockI18N && typeof window.PollXBlockI18N.gettext === 'function') {
-            return window.PollXBlockI18N.gettext(str);
-        }
-        if (typeof gettext === 'function') {
-            return gettext(str);
-        }
-        return str;
-    };
-
     this.ensureViewResultsButton = function () {
         // Public learners only get View results after voting; inject if missing.
         var $wrapper = $('.view-results-button-wrapper', element);
         if (!$wrapper.length) {
             $wrapper = $('<div class="view-results-button-wrapper"></div>');
             $('<button type="button" class="view-results-button"></button>')
-                .text(self.pollGettext('View results'))
+                .text(PollCommonUtil.gettext('View results'))
                 .appendTo($wrapper);
             $('.poll-results-panel', element).after($wrapper);
             self.viewResultsButton = $('.view-results-button', element);
@@ -159,7 +149,10 @@ function PollUtil (runtime, element, pollType) {
     this.onSubmit = function (data) {
         // Fetch the results from the server and render them.
         if (!data['success']) {
-            alert(data['errors'].join('\n'));
+            // Vote errors omit can_vote; do not treat that as exhausted or open results.
+            alert((data['errors'] || []).join('\n'));
+            self.submit.removeAttr('disabled');
+            return;
         }
         var can_vote = data['can_vote'];
         $('.poll-current-count', element).text(data['submissions_count']);
@@ -170,7 +163,7 @@ function PollUtil (runtime, element, pollType) {
             $('.poll-submissions-count', element).show();
         }
         // Exhausted learners must not regain editable inputs after Hide results.
-        if (!can_vote) {
+        if (can_vote === false) {
             $('div.poll-block', element).attr('data-can-vote', '');
             self.disableAllInputs();
         }

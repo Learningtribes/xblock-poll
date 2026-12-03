@@ -15,6 +15,12 @@ msgstr "Resultados"
 msgid "Hide results"
 msgstr "Ocultar resultados"
 
+#: poll/public/html/poll.html
+#: poll/public/html/survey.html
+#: poll/public/js/poll.js
+msgid "View results"
+msgstr "Visualizar resultados"
+
 #: poll/public/handlebars/poll_results.handlebars
 #: poll/public/handlebars/survey_results.handlebars
 msgid "Feedback"
