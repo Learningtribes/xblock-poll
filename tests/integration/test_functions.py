@@ -26,6 +26,8 @@ should.
 """
 
 
+from selenium.common.exceptions import NoSuchElementException
+
 from .base_test import PollBaseTest
 
 
@@ -68,6 +70,11 @@ class TestPollFunctions(PollBaseTest):
         Also check that feedback is displayed afterward.
         """
         self.go_to_page('Poll Functions')
+        self.assertRaises(
+            NoSuchElementException,
+            self.browser.find_element_by_css_selector,
+            '.view-results-button',
+        )
         answer_elements = self.browser.find_elements_by_css_selector(ANSWER_SELECTOR)
 
         # 'Not very long'
@@ -76,6 +83,7 @@ class TestPollFunctions(PollBaseTest):
         self.get_submit().click()
 
         self.wait_until_exists('.poll-footnote')
+        self.wait_until_exists('.hide-results-button')
 
         self.assertTrue(self.browser.find_element_by_css_selector('.poll-feedback').text,
                         "Thank you\nfor being a valued student.")
@@ -84,6 +92,25 @@ class TestPollFunctions(PollBaseTest):
                          'Results gathered from 100 respondents.')
 
         self.assertFalse(self.browser.find_element_by_css_selector('input[name=poll-submit]').is_enabled())
+
+    def test_public_learner_view_hide_toggle(self):
+        """After the single public vote, learners can Hide/View results; inputs stay disabled."""
+        self.go_to_page('Poll Functions')
+        self.browser.find_elements_by_css_selector(ANSWER_SELECTOR)[1].click()
+        self.get_submit().click()
+        self.wait_until_exists('.hide-results-button')
+
+        self.browser.find_element_by_css_selector('.hide-results-button').click()
+        self.wait_until_exists('.view-results-button')
+        self.assertTrue(self.browser.find_element_by_css_selector('div.poll-block form').is_displayed())
+        self.assertFalse(self.get_submit().is_enabled())
+        self.assertFalse(
+            self.browser.find_element_by_css_selector('input[name="choice"]').is_enabled()
+        )
+
+        self.browser.find_element_by_css_selector('.view-results-button').click()
+        self.wait_until_exists('.hide-results-button')
+        self.wait_until_exists('.poll-footnote')
 
     def test_submit_not_enabled_on_revisit(self):
         """
@@ -240,16 +267,38 @@ class TestSurveyFunctions(PollBaseTest):
         Also check that feedback is displayed afterward.
         """
         self.go_to_page('Survey Functions')
+        self.assertRaises(
+            NoSuchElementException,
+            self.browser.find_element_by_css_selector,
+            '.view-results-button',
+        )
         self.fill_survey()
         self.get_submit().click()
 
         self.wait_until_exists('.poll-footnote')
+        self.wait_until_exists('.hide-results-button')
 
         self.assertEqual(self.browser.find_element_by_css_selector('.poll-footnote').text,
                          'Results gathered from 21 respondents.')
 
         self.assertTrue(self.browser.find_element_by_css_selector('.poll-feedback').text,
                         "Thank you\nfor running the tests.")
+
+    def test_public_learner_view_hide_toggle(self):
+        """After the single public survey vote, learners can Hide/View; inputs stay disabled."""
+        self.go_to_page('Survey Functions')
+        self.fill_survey()
+        self.get_submit().click()
+        self.wait_until_exists('.hide-results-button')
+
+        self.browser.find_element_by_css_selector('.hide-results-button').click()
+        self.wait_until_exists('.view-results-button')
+        self.assertTrue(self.browser.find_element_by_css_selector('div.poll-block form').is_displayed())
+        self.assertFalse(self.get_submit().is_enabled())
+
+        self.browser.find_element_by_css_selector('.view-results-button').click()
+        self.wait_until_exists('.hide-results-button')
+        self.wait_until_exists('.poll-footnote')
 
     def test_submit_not_enabled_on_revisit(self):
         """

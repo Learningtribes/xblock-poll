@@ -439,6 +439,10 @@ class PollBase(XBlock, ResourceMixin, PublishEventMixin):
         """
         return self.max_submissions == 0 or self.submissions_count < self.max_submissions
 
+    def user_has_voted(self):
+        """Whether the current user has a persisted submission. Subclasses override."""
+        return False
+
     def can_view_private_results(self):
         """
         Checks to see if the user has permissions to view private results.
@@ -461,6 +465,20 @@ class PollBase(XBlock, ResourceMixin, PublishEventMixin):
         user = self.runtime.get_real_user(self.runtime.anonymous_student_id)
         group_ids = user.groups.values_list('id', flat=True)
         return GroupProfile.objects.filter(group_id__in=group_ids, name__in=group_names).exists()
+
+    def can_open_results(self):
+        """Whether this user may load aggregate results via get_results.
+
+        Staff always may. Learners may only when results are public and they
+        have already voted (so tallies are not available from the DOM/API early).
+        """
+        if self.can_view_private_results():
+            return True
+        return (not self.private_results) and self.user_has_voted()
+
+    def show_view_results_button(self):
+        """Whether the View results control belongs in the student view DOM."""
+        return self.can_open_results()
 
     @staticmethod
     def get_max_submissions(gettext, data, result, private_results):
@@ -695,6 +713,7 @@ class PollBlock(PollBase, CSVExportMixin):
             'max_submissions': self.max_submissions,
             'submissions_count': self.submissions_count,
             'can_view_private_results': self.can_view_private_results(),
+            'show_view_results': self.show_view_results_button(),
             # a11y: Transfer block ID to enable creating unique ids for questions and answers in the template
             'block_id': self._get_block_id(),
         })
@@ -769,14 +788,19 @@ class PollBlock(PollBase, CSVExportMixin):
             ],
         }
 
+    def user_has_voted(self):
+        return bool(self.get_choice())
+
     @PollBase.static_replace_json_handler
     def get_results(self, data, suffix=''):
-        if self.private_results and not self.can_view_private_results():
-            detail, total = {}, None
-        else:
+        allowed = self.can_open_results()
+        if allowed:
             self.publish_event_from_dict(self.event_namespace + '.view_results', {})
             detail, total = self.tally_detail()
+        else:
+            detail, total = {}, None
         return {
+            'authorized': allowed,
             'question': markdown(self.question),
             'tally': detail,
             'total': total,
@@ -784,8 +808,8 @@ class PollBlock(PollBase, CSVExportMixin):
             'plural': bool(total and total > 1),
             'display_name': self.display_name,
             'any_img': self.any_image(self.answers),
-            # Only staff (View results) can reopen results after Hide results.
-            'can_view_private_results': self.can_view_private_results(),
+            # Hide is shown whenever this user is allowed to see these results.
+            'show_hide_results': allowed,
             # a11y: Transfer block ID to enable creating unique ids for questions and answers in the template
             'block_id': self._get_block_id(),
         }
@@ -1068,6 +1092,7 @@ class SurveyBlock(PollBase, CSVExportMixin):
             'submissions_count': self.submissions_count,
             'max_submissions': self.max_submissions,
             'can_view_private_results': self.can_view_private_results(),
+            'show_view_results': self.show_view_results_button(),
             # a11y: Transfer block ID to enable creating unique ids for questions and answers in the template
             'block_id': self._get_block_id(),
         })
@@ -1305,14 +1330,19 @@ class SurveyBlock(PollBase, CSVExportMixin):
                 return None
         return self.choices
 
+    def user_has_voted(self):
+        return self.get_choices() is not None
+
     @PollBase.static_replace_json_handler
     def get_results(self, data, suffix=''):
-        if self.private_results and not self.can_view_private_results():
-            detail, total = {}, None
-        else:
+        allowed = self.can_open_results()
+        if allowed:
             self.publish_event_from_dict(self.event_namespace + '.view_results', {})
             detail, total = self.tally_detail()
+        else:
+            detail, total = {}, None
         return {
+            'authorized': allowed,
             'answers': [
                 {'key': key, 'label': label} for key, label in self.answers
             ],
@@ -1321,8 +1351,8 @@ class SurveyBlock(PollBase, CSVExportMixin):
             'feedback': markdown(self.feedback),
             'plural': bool(total and total > 1),
             'block_name': self.block_name,
-            # Only staff (View results) can reopen results after Hide results.
-            'can_view_private_results': self.can_view_private_results(),
+            # Hide is shown whenever this user is allowed to see these results.
+            'show_hide_results': allowed,
             # a11y: Transfer block ID to enable creating unique ids for questions and answers in the template
             'block_id': self._get_block_id()
         }

@@ -125,3 +125,9 @@ class TestPrivateResults(PollBaseTest):
         button.click()
         self.wait_until_exists('.poll-results')
         self.wait_until_exists('.poll-footnote')
+        self.wait_until_exists('.hide-results-button')
+
+        self.browser.find_element_by_css_selector('.hide-results-button').click()
+        self.wait_until_exists('.view-results-button')
+        self.assertTrue(self.browser.find_element_by_css_selector('div.poll-block form').is_displayed())
+        self.assertRaises(NoSuchElementException, self.browser.find_element_by_css_selector, '.poll-results')

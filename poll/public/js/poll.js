@@ -131,6 +131,31 @@ function PollUtil (runtime, element, pollType) {
         }
     };
 
+    this.pollGettext = function (str) {
+        if (window.PollXBlockI18N && typeof window.PollXBlockI18N.gettext === 'function') {
+            return window.PollXBlockI18N.gettext(str);
+        }
+        if (typeof gettext === 'function') {
+            return gettext(str);
+        }
+        return str;
+    };
+
+    this.ensureViewResultsButton = function () {
+        // Public learners only get View results after voting; inject if missing.
+        var $wrapper = $('.view-results-button-wrapper', element);
+        if (!$wrapper.length) {
+            $wrapper = $('<div class="view-results-button-wrapper"></div>');
+            $('<button type="button" class="view-results-button"></button>')
+                .text(self.pollGettext('View results'))
+                .appendTo($wrapper);
+            $('.poll-results-panel', element).after($wrapper);
+            self.viewResultsButton = $('.view-results-button', element);
+            self.viewResultsButton.on('click', self.getResults);
+        }
+        return $wrapper;
+    };
+
     this.onSubmit = function (data) {
         // Fetch the results from the server and render them.
         if (!data['success']) {
@@ -144,8 +169,7 @@ function PollUtil (runtime, element, pollType) {
         if (data['max_submissions'] > 1) {
             $('.poll-submissions-count', element).show();
         }
-        // Exhausted learners must not regain editable inputs after Hide results
-        // (public polls re-show the form without a View-results control).
+        // Exhausted learners must not regain editable inputs after Hide results.
         if (!can_vote) {
             $('div.poll-block', element).attr('data-can-vote', '');
             self.disableAllInputs();
@@ -158,7 +182,8 @@ function PollUtil (runtime, element, pollType) {
             }
             return;
         }
-        // Used if results are not private, to show the user how other students voted.
+        // Public: one submission, then results; View/Hide toggle afterwards.
+        self.ensureViewResultsButton();
         self.getResults();
     };
 
@@ -206,13 +231,13 @@ function PollUtil (runtime, element, pollType) {
         // Restore the question form without a full page refresh.
         $('.poll-results-panel', element).addClass('poll-hidden').empty();
         $('.poll-block-form-wrapper', element).show();
-        $('.view-results-button-wrapper', element).show();
+        self.ensureViewResultsButton().show();
         self.submit.removeClass('poll-hidden');
         self.viewResultsButton.focus();
     };
 
     this.getResults = function () {
-        // Used if results are not private, to show the user how other students voted.
+        // Load aggregate results only when the server authorizes this user.
         // Keep the form in the DOM so "Hide results" can restore it.
         function adjustGaugeBackground() {
             // Adjust the height of the grey background of the the percentage gauges.  This
@@ -246,6 +271,9 @@ function PollUtil (runtime, element, pollType) {
             url: self.tallyURL,
             data: JSON.stringify({}),
             success: function (data) {
+                if (data.authorized === false) {
+                    return;
+                }
                 var $panel = $('.poll-results-panel', element);
                 $panel.html(self.resultsTemplate(data)).removeClass('poll-hidden');
                 $('.poll-block-form-wrapper', element).hide();
@@ -274,7 +302,7 @@ function PollUtil (runtime, element, pollType) {
         // If the submit button doesn't exist, the user has already
         // selected a choice. Render results instead of initializing machinery.
         if (data['voted'] && ! data['private_results']) {
-            self.onSubmit({'success': true});
+            self.onSubmit({'success': true, 'can_vote': false});
             $('.poll-block-form-wrapper', element).hide();
             self.submit.addClass('poll-hidden');
         }

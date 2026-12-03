@@ -42,14 +42,15 @@ class TestPollBlock(unittest.TestCase):
         """
         super(TestPollBlock, self).setUp()
         self.runtime = MockRuntime()
+        self.runtime.publish = Mock()
         self.poll_data = {
             'display_name': 'My Poll',
             'question': 'What is your favorite color?',
             'answers': [
-                ['R', {'label': 'Red'}],
-                ['B', {'label': 'Blue'}],
-                ['G', {'label': 'Green'}],
-                ['O', {'label': 'Other'}],
+                ['R', {'label': 'Red', 'img': None}],
+                ['B', {'label': 'Blue', 'img': None}],
+                ['G', {'label': 'Green', 'img': None}],
+                ['O', {'label': 'Other', 'img': None}],
             ],
             'submissions_count': 5,
             'max_submissions': 1,
@@ -59,7 +60,7 @@ class TestPollBlock(unittest.TestCase):
         self.poll_block = PollBlock(
             self.runtime,
             DictFieldData(self.poll_data),
-            None
+            Mock(usage_id='block-v1:org+course+run+type@poll+block@poll1'),
         )
 
     def test_student_view_data(self):
@@ -149,15 +150,80 @@ class TestPollBlock(unittest.TestCase):
         self.assertEqual(saved['tally'], {'R': 0, 'B': 1, 'G': 0, 'O': 0})
         self.assertEqual(saved['tally_count'], 1)
 
-    def test_get_results_private_non_staff_handles_none_total(self):
-        """private_results for non-staff must not compare total > 1 when total is None."""
+    def _get_results(self):
+        return json.loads(
+            self.poll_block.handle('get_results', make_request('{}')).body.decode('utf-8')
+        )
+
+    def test_get_results_private_learner_denied(self):
+        """Private learners never receive tallies, even after voting."""
         self.poll_block.private_results = True
+        self.poll_block.choice = ['R']
+        self.poll_block.submissions_count = 1
         with patch.object(self.poll_block, 'can_view_private_results', return_value=False):
-            response = json.loads(
-                self.poll_block.handle('get_results', make_request('{}')).body.decode('utf-8')
-            )
+            response = self._get_results()
+        self.assertFalse(response['authorized'])
+        self.assertFalse(response['show_hide_results'])
+        self.assertEqual(response['tally'], {})
         self.assertIsNone(response['total'])
         self.assertFalse(response['plural'])
+
+    def test_get_results_public_learner_before_vote_denied(self):
+        """Public tallies must not be available before the learner votes."""
+        self.poll_block.private_results = False
+        self.poll_block.choice = []
+        with patch.object(self.poll_block, 'can_view_private_results', return_value=False):
+            response = self._get_results()
+        self.assertFalse(response['authorized'])
+        self.assertFalse(response['show_hide_results'])
+        self.assertEqual(response['tally'], {})
+
+    def test_get_results_public_learner_after_vote_allowed(self):
+        self.poll_block.private_results = False
+        self.poll_block.choice = ['R']
+        self.poll_block.submissions_count = 1
+        self.poll_block.tally = {'R': 1, 'B': 0, 'G': 0, 'O': 0}
+        with patch.object(self.poll_block, 'can_view_private_results', return_value=False):
+            response = self._get_results()
+        self.assertTrue(response['authorized'])
+        self.assertTrue(response['show_hide_results'])
+        self.assertIsNotNone(response['total'])
+        self.assertTrue(response['tally'])
+
+    def test_get_results_staff_private_allowed(self):
+        self.poll_block.private_results = True
+        self.poll_block.choice = []
+        self.poll_block.tally = {'R': 2, 'B': 0, 'G': 0, 'O': 0}
+        with patch.object(self.poll_block, 'can_view_private_results', return_value=True):
+            response = self._get_results()
+        self.assertTrue(response['authorized'])
+        self.assertTrue(response['show_hide_results'])
+        self.assertEqual(response['total'], 2)
+
+    def test_get_results_staff_public_before_vote_allowed(self):
+        self.poll_block.private_results = False
+        self.poll_block.choice = []
+        self.poll_block.tally = {'R': 3, 'B': 0, 'G': 0, 'O': 0}
+        with patch.object(self.poll_block, 'can_view_private_results', return_value=True):
+            response = self._get_results()
+        self.assertTrue(response['authorized'])
+        self.assertTrue(response['show_hide_results'])
+
+    def test_show_view_results_button_rules(self):
+        self.poll_block.private_results = True
+        self.poll_block.choice = ['R']
+        with patch.object(self.poll_block, 'can_view_private_results', return_value=False):
+            self.assertFalse(self.poll_block.show_view_results_button())
+        with patch.object(self.poll_block, 'can_view_private_results', return_value=True):
+            self.assertTrue(self.poll_block.show_view_results_button())
+
+        self.poll_block.private_results = False
+        self.poll_block.choice = []
+        with patch.object(self.poll_block, 'can_view_private_results', return_value=False):
+            self.assertFalse(self.poll_block.show_view_results_button())
+        self.poll_block.choice = ['B']
+        with patch.object(self.poll_block, 'can_view_private_results', return_value=False):
+            self.assertTrue(self.poll_block.show_view_results_button())
 
     def test_get_translation_content_skips_identity_catalog(self):
         """Identity tip catalogs must not overwrite platform djangojs gettext."""
@@ -230,12 +296,13 @@ class TestSurveyBlock(unittest.TestCase):
         """
         super(TestSurveyBlock, self).setUp()
         self.runtime = MockRuntime()
+        self.runtime.publish = Mock()
         self.survery_data = {
             'display_name': 'My Survey',
             'questions': [
-                ['enjoy', {'label': 'Are you enjoying the course?'}],
-                ['recommend', {'label': 'Would you recommend this course to your friends?'}],
-                ['learn', {'label': 'Do you think you will learn a lot?'}]
+                ['enjoy', {'label': 'Are you enjoying the course?', 'img': None}],
+                ['recommend', {'label': 'Would you recommend this course to your friends?', 'img': None}],
+                ['learn', {'label': 'Do you think you will learn a lot?', 'img': None}]
             ],
             'answers': [
                 ['Y', 'Yes'],
@@ -251,7 +318,7 @@ class TestSurveyBlock(unittest.TestCase):
         self.survey_block = SurveyBlock(
             self.runtime,
             DictFieldData(self.survery_data),
-            None
+            Mock(usage_id='block-v1:org+course+run+type@survey+block@survey1'),
         )
 
     def test_student_view_data(self):
@@ -325,12 +392,44 @@ class TestSurveyBlock(unittest.TestCase):
             },
         )
 
-    def test_get_results_private_non_staff_handles_none_total(self):
-        """private_results for non-staff must not compare total > 1 when total is None."""
+    def _get_results(self):
+        return json.loads(
+            self.survey_block.handle('get_results', make_request('{}')).body.decode('utf-8')
+        )
+
+    def test_get_results_private_learner_denied(self):
         self.survey_block.private_results = True
+        self.survey_block.choices = {'enjoy': 'Y', 'recommend': 'N', 'learn': 'M'}
+        self.survey_block.submissions_count = 1
         with patch.object(self.survey_block, 'can_view_private_results', return_value=False):
-            response = json.loads(
-                self.survey_block.handle('get_results', make_request('{}')).body.decode('utf-8')
-            )
+            response = self._get_results()
+        self.assertFalse(response['authorized'])
+        self.assertFalse(response['show_hide_results'])
+        self.assertEqual(response['tally'], {})
         self.assertIsNone(response['total'])
-        self.assertFalse(response['plural'])
+
+    def test_get_results_public_learner_before_vote_denied(self):
+        self.survey_block.private_results = False
+        self.survey_block.choices = None
+        with patch.object(self.survey_block, 'can_view_private_results', return_value=False):
+            response = self._get_results()
+        self.assertFalse(response['authorized'])
+        self.assertFalse(response['show_hide_results'])
+
+    def test_get_results_public_learner_after_vote_allowed(self):
+        self.survey_block.private_results = False
+        self.survey_block.choices = {'enjoy': 'Y', 'recommend': 'N', 'learn': 'M'}
+        self.survey_block.submissions_count = 1
+        with patch.object(self.survey_block, 'can_view_private_results', return_value=False):
+            response = self._get_results()
+        self.assertTrue(response['authorized'])
+        self.assertTrue(response['show_hide_results'])
+        self.assertIsNotNone(response['total'])
+
+    def test_get_results_staff_private_allowed(self):
+        self.survey_block.private_results = True
+        self.survey_block.choices = None
+        with patch.object(self.survey_block, 'can_view_private_results', return_value=True):
+            response = self._get_results()
+        self.assertTrue(response['authorized'])
+        self.assertTrue(response['show_hide_results'])
