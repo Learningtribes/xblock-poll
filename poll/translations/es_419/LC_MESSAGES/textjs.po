@@ -1,9 +1,13 @@
+#
 msgid ""
 msgstr ""
-"Content-Type: text/plain; charset=UTF-8\n"
 "Language: es_419\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#: poll/public/handlebars/poll_results.handlebars
+msgid "Poll"
+msgstr "Votación"
 
 #: poll/public/handlebars/poll_results.handlebars
 #: poll/public/handlebars/survey_results.handlebars
@@ -12,14 +16,10 @@ msgstr "Resultados"
 
 #: poll/public/handlebars/poll_results.handlebars
 #: poll/public/handlebars/survey_results.handlebars
-msgid "Hide results"
-msgstr "Ocultar resultados"
-
-#: poll/public/html/poll.html
-#: poll/public/html/survey.html
-#: poll/public/js/poll.js
-msgid "View results"
-msgstr "Mostrar resultados"
+msgid "Results gathered from {total} respondent."
+msgid_plural "Results gathered from {total} respondents."
+msgstr[0] "Resultados recopilados de {total} encuestado."
+msgstr[1] "Resultados recopilados de {total} encuestados."
 
 #: poll/public/handlebars/poll_results.handlebars
 #: poll/public/handlebars/survey_results.handlebars
@@ -28,23 +28,53 @@ msgstr "Realimentación"
 
 #: poll/public/handlebars/poll_results.handlebars
 #: poll/public/handlebars/survey_results.handlebars
-msgid "Submit"
-msgstr "Enviar"
+msgid "Hide results"
+msgstr "Ocultar resultados"
 
-#: poll/public/handlebars/poll_results.handlebars
-#: poll/public/handlebars/survey_results.handlebars
-msgid "Poll"
-msgstr "Votación"
+#: poll/public/handlebars/poll_studio.handlebars
+msgid "Delete"
+msgstr "Eliminar"
 
-#: poll/public/handlebars/poll_results.handlebars
+#: poll/public/handlebars/poll_studio.handlebars
+msgid "Image URL"
+msgstr "URL de la imagen"
+
+#: poll/public/handlebars/poll_studio.handlebars
+msgid "Image alternative text"
+msgstr "Texto alternativo de la imagen"
+
+#: poll/public/handlebars/poll_studio.handlebars
+msgid "move poll up"
+msgstr "mover la votación hacia arriba"
+
+#: poll/public/handlebars/poll_studio.handlebars
+msgid "move poll down"
+msgstr "mover la votación hacia abajo"
+
+#: poll/public/handlebars/poll_studio.handlebars
+msgid ""
+"You can make limited use of Markdown in answer texts, preferably only bold "
+"and italics."
+msgstr ""
+"Puede hacer un uso limitado de Markdown en los textos de respuesta, "
+"preferiblemente solo en negrita y cursiva."
+
+#: poll/public/handlebars/poll_studio.handlebars
+msgid ""
+"This must have an image URL or text, and can have both.  If you add an "
+"image, you must also provide an alternative text that describes the image in"
+" a way that would allow someone to answer the poll if the image did not "
+"load."
+msgstr ""
+"Debe tener una URL de imagen o texto, y puede tener ambos. Si agrega una "
+"imagen, también debe proporcionar un texto alternativo que describa la "
+"imagen de una manera que permita a alguien responder la encuesta si la "
+"imagen no se carga."
+
 #: poll/public/handlebars/survey_results.handlebars
 msgid "Survey"
 msgstr "Encuesta"
 
-#: poll/public/handlebars/poll_results.handlebars
-#: poll/public/handlebars/survey_results.handlebars
-msgid "Results gathered from {total} respondent."
-msgid_plural "Results gathered from {total} respondents."
-msgstr[0] "Resultados recopilados de {total} encuestado."
-msgstr[1] "Resultados recopilados de {total} encuestados."
-
+#: poll/public/js/poll.js
+msgid "View results"
+msgstr "Mostrar resultados"

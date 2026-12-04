@@ -1,4 +1,3 @@
-# 
 # Translators:
 # Iris Zeng <yz3535@nyu.edu>, 2016
 msgid ""
@@ -7,237 +6,374 @@ msgstr ""
 "POT-Creation-Date: 2016-04-07 16:17+0500\n"
 "PO-Revision-Date: 2017-09-23 00:03+0000\n"
 "Last-Translator: Natalia Berdnikov <nberdnikov@edx.org>\n"
-"Language-Team: Chinese (China) (http://www.transifex.com/open-edx/xblocks/language/zh_CN/)\n"
+"Language-Team: Chinese (China)\n"
+"Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Language: zh_CN\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Generator: Poedit 1.8.7\n"
 "X-Poedit-Basepath: ../../..\n"
 "X-Poedit-SearchPath-0: poll.py\n"
 
-#: poll.py
+#: poll/poll.py
 msgid "Whether or not to display results to the user."
-msgstr ""
+msgstr "是否向用户显示结果。"
 
-#: poll.py
+#: poll/poll.py
+msgid "Whether or not to allow multiple selections."
+msgstr "是否允许多选。"
+
+#: poll/poll.py
 msgid "The maximum number of times a user may send a submission."
-msgstr ""
+msgstr "用户最多可以提交的次数。"
 
-#: poll.py
+#: poll/poll.py
 msgid "Number of times the user has sent a submission."
-msgstr ""
+msgstr "用户已提交的次数。"
 
-#: poll.py
+#: poll/poll.py
 msgid "Text to display after the user votes."
-msgstr ""
+msgstr "用户投票后显示的文本。"
 
-#: poll.py
+#. Translators: {field} is either "answers" or "questions".
+#: poll/poll.py
 #, python-brace-format
 msgid "'{field}' is not present, or not a JSON array."
-msgstr ""
+msgstr "'{field}' 不存在，或不是 JSON 数组。"
 
-#: poll.py
+#. Translators: {noun} is either "Answer" or "Question". {item} identifies the
+#. answer or question.
+#: poll/poll.py
 #, python-brace-format
 msgid "{noun} {item} not a javascript object!"
-msgstr ""
+msgstr "{noun} {item} 不是 JavaScript 对象！"
 
-#: poll.py
+#. Translators: {noun} is either "Answer" or "Question". {item} identifies the
+#. answer or question.
+#: poll/poll.py
 #, python-brace-format
 msgid "{noun} {item} contains no key."
-msgstr ""
+msgstr "{noun} {item} 不包含键。"
 
-#: poll.py
+#. Translators: {noun} is either "Answer" or "Question".
+#. {noun_lower} is the lowercase version of {noun}.
+#: poll/poll.py
 #, python-brace-format
 msgid ""
 "{noun} has no text or img. Please make sure all {noun_lower}s have one or "
 "the other, or both."
-msgstr ""
+msgstr "{noun} 没有文本或图片。请确保所有{noun_lower}都至少包含其中之一，或两者兼有。"
 
-#: poll.py
+#. Translators: {noun} is either "Answer" or "Question".
+#. {noun_lower} is the lowercase version of {noun}.
+#: poll/poll.py
 #, python-brace-format
 msgid ""
 "{noun} was added with no label. All {noun_lower}s must have labels. Please "
 "check the form. Check the form and explicitly delete {noun_lower}s if not "
 "needed."
-msgstr ""
+msgstr "{noun} 已添加但没有标签。所有{noun_lower}都必须有标签。请检查表单，并显式删除不需要的项目。"
 
-#: poll.py
+#: poll/poll.py
 msgid ""
 "All images must have an alternative text describing the image in a way that "
 "would allow someone to answer the poll if the image did not load."
-msgstr ""
+msgstr "所有图片都必须有替代文字，其描述应使人即使在图片无法加载时也能回答投票。"
 
-#: poll.py
+#. Translators: "{noun_lower} is either "answer" or "question".
+#: poll/poll.py
 #, python-brace-format
 msgid "You must include at least one {noun_lower}."
-msgstr ""
+msgstr "您必须至少包含一个{noun_lower}。"
 
-#: poll.py
+#: poll/poll.py
 msgid "Maximum Submissions missing or not an integer."
-msgstr ""
+msgstr "缺少最大提交次数，或其不是整数。"
 
-#: poll.py
+#: poll/poll.py
 msgid "Private results may not be False when Maximum Submissions is not 1."
-msgstr ""
+msgstr "当“最大提交次数”不为 1 时，“隐藏结果”不能为否。"
 
-#: poll.py
+#: poll/poll.py poll/public/html/poll.html
+msgid "Poll"
+msgstr "投票"
+
+#: poll/poll.py
+msgid "What is your favorite color?"
+msgstr "您最喜欢的颜色是什么？"
+
+#: poll/poll.py
+msgid "Red"
+msgstr "红色"
+
+#: poll/poll.py
+msgid "Blue"
+msgstr "蓝色"
+
+#: poll/poll.py
+msgid "Green"
+msgstr "绿色"
+
+#: poll/poll.py
+msgid "Other"
+msgstr "其他"
+
+#: poll/poll.py
+msgid "The answer options on this poll."
+msgstr "此投票的答案选项。"
+
+#: poll/poll.py
 msgid "Total tally of answers from students."
-msgstr ""
+msgstr "学员答案的总计数。"
 
-#: poll.py
-msgid "The student's answer"
-msgstr ""
+#: poll/poll.py
+msgid "Total number of votes."
+msgstr "总票数。"
 
-#: poll.py
+#: poll/poll.py
+msgid "The student's answer(s)"
+msgstr "学员的答案"
+
+#: poll/poll.py
 msgid "You have already voted in this poll."
-msgstr ""
+msgstr "您已经在此投票中投过票了。"
 
-#: poll.py
+#: poll/poll.py
 msgid "Answer not included with request."
-msgstr ""
+msgstr "请求中未包含答案。"
 
-#: poll.py
+#. Translators: {choice} uniquely identifies a specific answer belonging to a
+#. poll or survey.
+#: poll/poll.py
 #, python-brace-format
 msgid "No key \"{choice}\" in answers table."
-msgstr ""
+msgstr "答案表中没有键“{choice}”。"
 
-#: poll.py
+#: poll/poll.py
 msgid "You have already voted as many times as you are allowed."
-msgstr ""
+msgstr "您已达到允许的最大投票次数。"
 
-#: poll.py
+#: poll/poll.py
 msgid "You must specify a question."
-msgstr ""
+msgstr "必须指定一个问题。"
 
-#: poll.py
-msgid "Answer choices for this Survey"
-msgstr ""
+#: poll/poll.py
+msgid "Answer"
+msgstr "答案"
 
-#: poll.py
-msgid "Are you enjoying the course?"
-msgstr ""
-
-#: poll.py
-msgid "Would you recommend this course to your friends?"
-msgstr ""
-
-#: poll.py
-msgid "Do you think you will learn a lot?"
-msgstr ""
-
-#: poll.py
-msgid "Questions for this Survey"
-msgstr ""
-
-#: poll.py
+#: poll/poll.py poll/public/html/survey.html
 msgid "Survey"
-msgstr ""
+msgstr "调查"
 
-#: poll.py
+#: poll/poll.py
+msgid "Yes"
+msgstr "是"
+
+#: poll/poll.py
+msgid "No"
+msgstr "否"
+
+#: poll/poll.py
+msgid "Maybe"
+msgstr "也许"
+
+#: poll/poll.py
+msgid "Answer choices for this Survey"
+msgstr "此调查的答案选项"
+
+#: poll/poll.py
+msgid "Are you enjoying the course?"
+msgstr "您喜欢这门课程吗？"
+
+#: poll/poll.py
+msgid "Would you recommend this course to your friends?"
+msgstr "您会向朋友推荐这门课程吗？"
+
+#: poll/poll.py
+msgid "Do you think you will learn a lot?"
+msgstr "您认为自己会学到很多东西吗？"
+
+#: poll/poll.py
+msgid "Questions for this Survey"
+msgstr "此调查的问题"
+
+#: poll/poll.py
 msgid "The user's answers"
-msgstr ""
+msgstr "用户的答案"
 
-#: poll.py
+#: poll/poll.py
 msgid ""
 "Not all questions were included, or unknown questions were included. Try "
 "refreshing and trying again."
-msgstr ""
+msgstr "未包含所有问题，或包含了未知问题。请刷新页面后重试。"
 
-#: poll.py
-#, python-format
+#. Translators: {answer_key} uniquely identifies a specific answer belonging
+#. to a poll or survey.
+#. {question_key} uniquely identifies a specific question belonging to a poll
+#. or survey.
+#: poll/poll.py
+#, python-brace-format
 msgid "Found unknown answer '{answer_key}' for question key '{question_key}'"
-msgstr ""
+msgstr "为问题键 '{question_key}' 找到了未知答案 '{answer_key}'"
 
-#: poll.py
-msgid "Poll"
-msgstr ""
-
-#: poll.py
-msgid "What is your favorite color?"
-msgstr ""
-
-#: poll.py
-msgid "Red"
-msgstr ""
-
-#: poll.py
-msgid "Blue"
-msgstr ""
-
-#: poll.py
-msgid "Other"
-msgstr ""
-
-#: poll.py
-msgid "The answer options on this poll."
-msgstr ""
-
-#: poll.py
-msgid "Answer"
-msgstr ""
-
-#: poll.py
+#: poll/poll.py
 msgid "Question"
-msgstr ""
+msgstr "问题"
 
-#: poll.py
-msgid "Yes"
-msgstr ""
-
-#: poll.py
-msgid "No"
-msgstr ""
-
-#: poll.py
-msgid "Maybe"
-msgstr ""
-
-#: public/handlebars/poll_results.handlebars
-msgid "Results gathered from {total} respondents."
-msgstr ""
-
-#: public/handlebars/poll_results.handlebars
-msgid "Results gathered from {total} respondent."
-msgstr ""
-
-#: public/handlebars/poll_studio.handlebars
-msgid "move poll up"
-msgstr ""
-
-#: public/handlebars/poll_studio.handlebars
-msgid "move poll down"
-msgstr ""
-
-#: public/handlebars/poll_studio.handlebars
-msgid "Delete"
-msgstr ""
-
-#: public/handlebars/poll_studio.handlebars
-msgid "Image URL"
-msgstr ""
-
-#: public/handlebars/poll_studio.handlebars
-msgid "Image alternative text"
-msgstr ""
-
-#: public/handlebars/poll_studio.handlebars
-msgid ""
-"You can make limited use of Markdown in answer texts, preferably only bold "
-"and italics."
-msgstr ""
-
-#: public/handlebars/poll_studio.handlebars
-msgid ""
-"This must have an image URL or text, and can have both.  If you add an "
-"image, you must also provide an alternative text that describes the image in"
-" a way that would allow someone to answer the poll if the image did not "
-"load."
-msgstr ""
-
-#: poll/public/html/poll.html
-#: poll/public/html/survey.html
+#: poll/public/html/poll.html poll/public/html/survey.html
 #, python-format
-msgid "You have used <span class=\"poll-current-count\">%(submissions_count_s)s</span> out of <span class=\"poll-max-submissions\">%(max_submissions_s)s</span> submissions."
-msgstr "您已使用 <span class=\"poll-current-count\">%(submissions_count_s)s</span> / <span class=\"poll-max-submissions\">%(max_submissions_s)s</span> 次提交。"
+msgid ""
+"You have used <span class=\"poll-current-"
+"count\">%(submissions_count_s)s</span> out of <span class=\"poll-max-"
+"submissions\">%(max_submissions_s)s</span> submissions."
+msgstr ""
+"您已使用 <span class=\"poll-current-count\">%(submissions_count_s)s</span> / "
+"<span class=\"poll-max-submissions\">%(max_submissions_s)s</span> 次提交。"
+
+#: poll/public/html/poll.html poll/public/html/poll_edit.html
+#: poll/public/html/survey.html
+msgid "Feedback"
+msgstr "反馈"
+
+#: poll/public/html/poll.html poll/public/html/survey.html
+msgid "View results"
+msgstr "查看结果"
+
+#: poll/public/html/poll.html poll/public/html/survey.html
+msgid "Submit"
+msgstr "提交"
+
+#: poll/public/html/poll.html poll/public/html/survey.html
+msgid "Export results to CSV"
+msgstr "将结果导出为 CSV"
+
+#: poll/public/html/poll.html poll/public/html/survey.html
+msgid "Download CSV"
+msgstr "下载 CSV"
+
+#: poll/public/html/poll.html poll/public/html/survey.html
+msgid "Student data and results CSV available for download in the LMS."
+msgstr "学员数据和结果 CSV 可在 LMS 中下载。"
+
+#: poll/public/html/poll_edit.html
+msgid "Display Name"
+msgstr "显示名称"
+
+#: poll/public/html/poll_edit.html
+msgid "Question/Prompt"
+msgstr "问题/提示"
+
+#: poll/public/html/poll_edit.html
+#, python-format
+msgid ""
+"\n"
+"                        %(link_start)sMarkdown Syntax%(link_end)s is supported.\n"
+"                    "
+msgstr ""
+"\n"
+"                        您可以使用 %(link_start)sMarkdown 语法%(link_end)s。\n"
+"                    "
+
+#: poll/public/html/poll_edit.html
+msgid "Enter the prompt for the user."
+msgstr "输入向用户显示的提示。"
+
+#: poll/public/html/poll_edit.html
+#, python-format
+msgid ""
+"\n"
+"                    %(link_start)sMarkdown Syntax%(link_end)s is supported.\n"
+"                "
+msgstr ""
+"\n"
+"                    您可以使用 %(link_start)sMarkdown 语法%(link_end)s。\n"
+"                "
+
+#: poll/public/html/poll_edit.html
+msgid ""
+"\n"
+"                    This text will be displayed for the user as some extra feedback after they have\n"
+"                    submitted their response to the poll.\n"
+"                "
+msgstr ""
+"\n"
+"                    用户提交投票答案后，此文本将作为额外反馈显示给用户。\n"
+"                "
+
+#: poll/public/html/poll_edit.html
+msgid "Private Results"
+msgstr "隐藏结果"
+
+#: poll/public/html/poll_edit.html
+msgid "When enabled, results are hidden from users"
+msgstr "启用后，结果将对用户隐藏"
+
+#: poll/public/html/poll_edit.html
+msgid "Allow multiple selections"
+msgstr "允许多选"
+
+#: poll/public/html/poll_edit.html
+msgid "When enabled, allow users to select multiple answers"
+msgstr "启用后可多选答案。"
+
+#: poll/public/html/poll_edit.html
+msgid "Maximum Submissions"
+msgstr "最大提交次数"
+
+#: poll/public/html/poll_edit.html
+#, python-format
+msgid ""
+"\n"
+"                    Maximum number of times a user may submit a poll. %(bold_start)sSetting this to a value other than 1 will imply that\n"
+"                    'Private Results' should be true.%(bold_end)s Setting it to 0 will allow infinite resubmissions.\n"
+"                "
+msgstr ""
+"\n"
+"                    用户提交投票的最大次数。%(bold_start)s将其设置为 1 以外的值意味着“隐藏结果”应为开启。%(bold_end)s设置为 0 则允许无限次重复提交。\n"
+"                "
+
+#: poll/public/html/poll_edit.html
+msgid "Notes:"
+msgstr "注意事项："
+
+#: poll/public/html/poll_edit.html
+msgid ""
+"\n"
+"                    If you change an answer's text, all students who voted for that choice will have their votes updated to\n"
+"                    the new text. You'll want to avoid changing an answer from something like 'True' to 'False', accordingly.\n"
+"                    If you delete an answer, any votes for that answer will also be deleted. Students whose choices are deleted\n"
+"                    may vote again, but will not lose course progress.\n"
+"                "
+msgstr ""
+"\n"
+"                    如果您更改某个答案的文本，所有投给该选项的学员的投票都将更新为新文本。因此应避免将答案从“真”改为“假”之类的内容。如果您删除某个答案，对该答案的所有投票也将被删除。选项被删除的学员可以重新投票，但不会丢失课程进度。\n"
+"                "
+
+#: poll/public/html/poll_edit.html
+msgid ""
+"\n"
+"                        Questions must be similarly cared for. If a question's text is changed, any votes for that question will remain.\n"
+"                        If a question is deleted, any student who previously took the survey will be permitted to retake it, but will not\n"
+"                        lose course progress.\n"
+"                    "
+msgstr ""
+"\n"
+"                        问题也需要同样谨慎处理。如果某个问题的文本被更改，对该问题的所有投票将保留。如果某个问题被删除，之前参加过该调查的学员将可以重新参加，但不会丢失课程进度。\n"
+"                    "
+
+#: poll/public/html/poll_edit.html
+msgid "Add Answer"
+msgstr "添加答案"
+
+#: poll/public/html/poll_edit.html
+msgid "Add Question"
+msgstr "添加问题"
+
+#: poll/public/html/poll_edit.html
+msgid "Cancel"
+msgstr "取消"
+
+#: poll/public/html/poll_edit.html
+msgid "Save"
+msgstr "保存"

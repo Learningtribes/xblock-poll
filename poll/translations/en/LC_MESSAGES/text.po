@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2018-09-03 09:32+0000\n"
+"POT-Creation-Date: 2026-12-04 02:38+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,44 +16,48 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-
-#: poll/poll.py:222
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+#: poll/poll.py:273
 msgid "Whether or not to display results to the user."
 msgstr ""
 
-#: poll/poll.py:223
+#: poll/poll.py:274
+msgid "Whether or not to allow multiple selections."
+msgstr ""
+
+#: poll/poll.py:275
 msgid "The maximum number of times a user may send a submission."
 msgstr ""
 
-#: poll/poll.py:225
+#: poll/poll.py:277
 msgid "Number of times the user has sent a submission."
 msgstr ""
 
-#: poll/poll.py:227
+#: poll/poll.py:279
 msgid "Text to display after the user votes."
 msgstr ""
 
 #. Translators: {field} is either "answers" or "questions".
-#: poll/poll.py:288
+#: poll/poll.py:365
 #, python-brace-format
 msgid "'{field}' is not present, or not a JSON array."
 msgstr ""
 
 #. Translators: {noun} is either "Answer" or "Question". {item} identifies the answer or question.
-#: poll/poll.py:300
+#: poll/poll.py:377
 #, python-brace-format
 msgid "{noun} {item} not a javascript object!"
 msgstr ""
 
 #. Translators: {noun} is either "Answer" or "Question". {item} identifies the answer or question.
-#: poll/poll.py:309
+#: poll/poll.py:386
 #, python-brace-format
 msgid "{noun} {item} contains no key."
 msgstr ""
 
 #. Translators: {noun} is either "Answer" or "Question".
 #. {noun_lower} is the lowercase version of {noun}.
-#: poll/poll.py:321
+#: poll/poll.py:398
 #, python-brace-format
 msgid ""
 "{noun} has no text or img. Please make sure all {noun_lower}s have one or "
@@ -62,7 +66,7 @@ msgstr ""
 
 #. Translators: {noun} is either "Answer" or "Question".
 #. {noun_lower} is the lowercase version of {noun}.
-#: poll/poll.py:332
+#: poll/poll.py:409
 #, python-brace-format
 msgid ""
 "{noun} was added with no label. All {noun_lower}s must have labels. Please "
@@ -70,129 +74,133 @@ msgid ""
 "needed."
 msgstr ""
 
-#: poll/poll.py:340
+#: poll/poll.py:417
 msgid ""
 "All images must have an alternative text describing the image in a way that "
 "would allow someone to answer the poll if the image did not load."
 msgstr ""
 
 #. Translators: "{noun_lower} is either "answer" or "question".
-#: poll/poll.py:352
+#: poll/poll.py:429
 #, python-brace-format
 msgid "You must include at least one {noun_lower}."
 msgstr ""
 
-#: poll/poll.py:400
+#: poll/poll.py:495
 msgid "Maximum Submissions missing or not an integer."
 msgstr ""
 
-#: poll/poll.py:405
+#: poll/poll.py:500
 msgid "Private results may not be False when Maximum Submissions is not 1."
 msgstr ""
 
-#: poll/poll.py:442 poll/poll.py:792
+#: poll/poll.py:550 poll/poll.py:1027 poll/public/html/poll.html:13
 msgid "Poll"
 msgstr ""
 
-#: poll/poll.py:443
+#: poll/poll.py:551
 msgid "What is your favorite color?"
 msgstr ""
 
-#: poll/poll.py:448
+#: poll/poll.py:556
 msgid "Red"
 msgstr ""
 
-#: poll/poll.py:449
+#: poll/poll.py:557
 msgid "Blue"
 msgstr ""
 
-#: poll/poll.py:450
+#: poll/poll.py:558
 msgid "Green"
 msgstr ""
 
-#: poll/poll.py:451
+#: poll/poll.py:559
 msgid "Other"
 msgstr ""
 
-#: poll/poll.py:453
+#: poll/poll.py:561
 msgid "The answer options on this poll."
 msgstr ""
 
-#: poll/poll.py:457 poll/poll.py:818
+#: poll/poll.py:565 poll/poll.py:1053
 msgid "Total tally of answers from students."
 msgstr ""
 
-#: poll/poll.py:458
-msgid "The student's answer"
+#: poll/poll.py:566
+msgid "Total number of votes."
 msgstr ""
 
-#: poll/poll.py:662 poll/poll.py:1097
+#: poll/poll.py:570
+msgid "The student's answer(s)"
+msgstr ""
+
+#: poll/poll.py:876 poll/poll.py:1394
 msgid "You have already voted in this poll."
 msgstr ""
 
-#: poll/poll.py:667
+#: poll/poll.py:882
 msgid "Answer not included with request."
 msgstr ""
 
 #. Translators: {choice} uniquely identifies a specific answer belonging to a poll or survey.
-#: poll/poll.py:676
+#: poll/poll.py:897
 #, python-brace-format
 msgid "No key \"{choice}\" in answers table."
 msgstr ""
 
-#: poll/poll.py:685 poll/poll.py:1105
+#: poll/poll.py:910 poll/poll.py:1402
 msgid "You have already voted as many times as you are allowed."
 msgstr ""
 
-#: poll/poll.py:715
+#: poll/poll.py:942
 msgid "You must specify a question."
 msgstr ""
 
-#: poll/poll.py:718 poll/poll.py:1159
+#: poll/poll.py:945 poll/poll.py:1455
 msgid "Answer"
 msgstr ""
 
-#: poll/poll.py:789
+#: poll/poll.py:1024 poll/public/html/survey.html:11
 msgid "Survey"
 msgstr ""
 
-#: poll/poll.py:795
+#: poll/poll.py:1030
 msgid "Yes"
 msgstr ""
 
-#: poll/poll.py:796
+#: poll/poll.py:1031
 msgid "No"
 msgstr ""
 
-#: poll/poll.py:797
+#: poll/poll.py:1032
 msgid "Maybe"
 msgstr ""
 
-#: poll/poll.py:799
+#: poll/poll.py:1034
 msgid "Answer choices for this Survey"
 msgstr ""
 
-#: poll/poll.py:803
+#: poll/poll.py:1038
 msgid "Are you enjoying the course?"
 msgstr ""
 
-#: poll/poll.py:805
+#: poll/poll.py:1040
 msgid "Would you recommend this course to your friends?"
 msgstr ""
 
-#: poll/poll.py:809
+#: poll/poll.py:1044
 msgid "Do you think you will learn a lot?"
 msgstr ""
 
-#: poll/poll.py:811
+#: poll/poll.py:1046
 msgid "Questions for this Survey"
 msgstr ""
 
-#: poll/poll.py:820
+#: poll/poll.py:1056
 msgid "The user's answers"
 msgstr ""
 
-#: poll/poll.py:1113
+#: poll/poll.py:1410
 msgid ""
 "Not all questions were included, or unknown questions were included. Try "
 "refreshing and trying again."
@@ -200,37 +208,45 @@ msgstr ""
 
 #. Translators: {answer_key} uniquely identifies a specific answer belonging to a poll or survey.
 #. {question_key} uniquely identifies a specific question belonging to a poll or survey.
-#: poll/poll.py:1126
+#: poll/poll.py:1423
 #, python-brace-format
 msgid "Found unknown answer '{answer_key}' for question key '{question_key}'"
 msgstr ""
 
-#: poll/poll.py:1160
+#: poll/poll.py:1456
 msgid "Question"
 msgstr ""
 
-#: poll/public/html/poll.html:35 poll/public/html/survey.html:53
-msgid "Submit"
+#: poll/public/html/poll.html:52 poll/public/html/survey.html:125
+#, python-format
+msgid ""
+"You have used <span class=\"poll-current-count\">%(submissions_count_s)s</"
+"span> out of <span class=\"poll-max-submissions\">%(max_submissions_s)s</"
+"span> submissions."
 msgstr ""
 
-#: poll/public/html/poll.html:52 poll/public/html/poll_edit.html:27
-#: poll/public/html/survey.html:64
+#: poll/public/html/poll.html:60 poll/public/html/poll_edit.html:33
+#: poll/public/html/survey.html:132
 msgid "Feedback"
 msgstr ""
 
-#: poll/public/html/poll.html:64 poll/public/html/survey.html:73
+#: poll/public/html/poll.html:73 poll/public/html/survey.html:143
 msgid "View results"
 msgstr ""
 
-#: poll/public/html/poll.html:71 poll/public/html/survey.html:81
+#: poll/public/html/poll.html:78 poll/public/html/survey.html:148
+msgid "Submit"
+msgstr ""
+
+#: poll/public/html/poll.html:81 poll/public/html/survey.html:151
 msgid "Export results to CSV"
 msgstr ""
 
-#: poll/public/html/poll.html:72 poll/public/html/survey.html:82
+#: poll/public/html/poll.html:82 poll/public/html/survey.html:152
 msgid "Download CSV"
 msgstr ""
 
-#: poll/public/html/poll.html:76 poll/public/html/survey.html:86
+#: poll/public/html/poll.html:85 poll/public/html/survey.html:155
 msgid "Student data and results CSV available for download in the LMS."
 msgstr ""
 
@@ -238,11 +254,24 @@ msgstr ""
 msgid "Display Name"
 msgstr ""
 
-#: poll/public/html/poll_edit.html:15
+#: poll/public/html/poll_edit.html:16
 msgid "Question/Prompt"
 msgstr ""
 
-#: poll/public/html/poll_edit.html:16
+#: poll/public/html/poll_edit.html:18
+#, python-format
+msgid ""
+"\n"
+"                        %(link_start)sMarkdown Syntax%(link_end)s is "
+"supported.\n"
+"                    "
+msgstr ""
+
+#: poll/public/html/poll_edit.html:26 poll/public/html/poll_edit.html:28
+msgid "Enter the prompt for the user."
+msgstr ""
+
+#: poll/public/html/poll_edit.html:35
 #, python-format
 msgid ""
 "\n"
@@ -250,19 +279,7 @@ msgid ""
 "                "
 msgstr ""
 
-#: poll/public/html/poll_edit.html:23
-msgid "Enter the prompt for the user."
-msgstr ""
-
-#: poll/public/html/poll_edit.html:28
-#, python-format
-msgid ""
-"\n"
-"                %(link_start)sMarkdown Syntax%(link_end)s is supported.\n"
-"            "
-msgstr ""
-
-#: poll/public/html/poll_edit.html:36
+#: poll/public/html/poll_edit.html:43 poll/public/html/poll_edit.html:49
 msgid ""
 "\n"
 "                    This text will be displayed for the user as some extra "
@@ -271,27 +288,27 @@ msgid ""
 "                "
 msgstr ""
 
-#: poll/public/html/poll_edit.html:44
+#: poll/public/html/poll_edit.html:57
 msgid "Private Results"
 msgstr ""
 
-#: poll/public/html/poll_edit.html:48
-msgid "True"
+#: poll/public/html/poll_edit.html:61
+msgid "When enabled, results are hidden from users"
 msgstr ""
 
-#: poll/public/html/poll_edit.html:49
-msgid "False"
+#: poll/public/html/poll_edit.html:68
+msgid "Allow multiple selections"
 msgstr ""
 
-#: poll/public/html/poll_edit.html:53
-msgid "If this is set to True, don't display results of the poll to the user."
+#: poll/public/html/poll_edit.html:72
+msgid "When enabled, allow users to select multiple answers"
 msgstr ""
 
-#: poll/public/html/poll_edit.html:58
+#: poll/public/html/poll_edit.html:79
 msgid "Maximum Submissions"
 msgstr ""
 
-#: poll/public/html/poll_edit.html:63
+#: poll/public/html/poll_edit.html:82 poll/public/html/poll_edit.html:88
 #, python-format
 msgid ""
 "\n"
@@ -302,11 +319,11 @@ msgid ""
 "                "
 msgstr ""
 
-#: poll/public/html/poll_edit.html:71
+#: poll/public/html/poll_edit.html:97
 msgid "Notes:"
 msgstr ""
 
-#: poll/public/html/poll_edit.html:72
+#: poll/public/html/poll_edit.html:98
 msgid ""
 "\n"
 "                    If you change an answer's text, all students who voted "
@@ -319,7 +336,7 @@ msgid ""
 "                "
 msgstr ""
 
-#: poll/public/html/poll_edit.html:81
+#: poll/public/html/poll_edit.html:107
 msgid ""
 "\n"
 "                        Questions must be similarly cared for. If a "
@@ -330,24 +347,18 @@ msgid ""
 "                    "
 msgstr ""
 
-#: poll/public/html/poll_edit.html:97
+#: poll/public/html/poll_edit.html:124
 msgid "Add Answer"
 msgstr ""
 
-#: poll/public/html/poll_edit.html:101
+#: poll/public/html/poll_edit.html:130
 msgid "Add Question"
 msgstr ""
 
-#: poll/public/html/poll_edit.html:105
-msgid "Save"
-msgstr ""
-
-#: poll/public/html/poll_edit.html:108
+#: poll/public/html/poll_edit.html:141
 msgid "Cancel"
 msgstr ""
 
-#: poll/public/html/poll.html
-#: poll/public/html/survey.html
-#, python-format
-msgid "You have used <span class=\"poll-current-count\">%(submissions_count_s)s</span> out of <span class=\"poll-max-submissions\">%(max_submissions_s)s</span> submissions."
+#: poll/public/html/poll_edit.html:144
+msgid "Save"
 msgstr ""

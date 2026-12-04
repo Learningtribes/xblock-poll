@@ -1,0 +1,84 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: XBlocks\n"
+"Language-Team: German (Germany)\n"
+"Language: de_DE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: poll/public/handlebars/poll_results.handlebars
+msgid "Poll"
+msgstr "Abstimmung"
+
+#: poll/public/handlebars/poll_results.handlebars
+#: poll/public/handlebars/survey_results.handlebars
+msgid "Results"
+msgstr "Ergebnisse"
+
+#: poll/public/handlebars/poll_results.handlebars
+#: poll/public/handlebars/survey_results.handlebars
+msgid "Results gathered from {total} respondent."
+msgid_plural "Results gathered from {total} respondents."
+msgstr[0] "Ergebnisse von {total} befragter Person."
+msgstr[1] "Ergebnisse von {total} befragten Personen."
+
+#: poll/public/handlebars/poll_results.handlebars
+#: poll/public/handlebars/survey_results.handlebars
+msgid "Feedback"
+msgstr "Feedback"
+
+#: poll/public/handlebars/poll_results.handlebars
+#: poll/public/handlebars/survey_results.handlebars
+msgid "Hide results"
+msgstr "Ergebnisse ausblenden"
+
+#: poll/public/handlebars/poll_studio.handlebars
+msgid "Delete"
+msgstr "Löschen"
+
+#: poll/public/handlebars/poll_studio.handlebars
+msgid "Image URL"
+msgstr "Bild-URL"
+
+#: poll/public/handlebars/poll_studio.handlebars
+msgid "Image alternative text"
+msgstr "Alternativer Text für Bild"
+
+#: poll/public/handlebars/poll_studio.handlebars
+msgid "move poll up"
+msgstr "Abstimmung nach oben verschieben"
+
+#: poll/public/handlebars/poll_studio.handlebars
+msgid "move poll down"
+msgstr "Abstimmung nach unten verschieben"
+
+#: poll/public/handlebars/poll_studio.handlebars
+msgid ""
+"You can make limited use of Markdown in answer texts, preferably only bold "
+"and italics."
+msgstr ""
+"Sie können Markdown in Antworttexten nur eingeschränkt verwenden, "
+"vorzugsweise nur fett und kursiv."
+
+#: poll/public/handlebars/poll_studio.handlebars
+msgid ""
+"This must have an image URL or text, and can have both.  If you add an "
+"image, you must also provide an alternative text that describes the image in"
+" a way that would allow someone to answer the poll if the image did not "
+"load."
+msgstr ""
+"Dies muss eine Bild-URL oder einen Text enthalten und kann beides enthalten."
+" Wenn Sie ein Bild hinzufügen, müssen Sie auch einen Alternativtext angeben,"
+" der das Bild so beschreibt, dass jemand die Abstimmung auch dann "
+"beantworten kann, wenn das Bild nicht geladen wird."
+
+#: poll/public/handlebars/survey_results.handlebars
+msgid "Survey"
+msgstr "Umfrage"
+
+#: poll/public/js/poll.js
+msgid "View results"
+msgstr "Ergebnisse anzeigen"
