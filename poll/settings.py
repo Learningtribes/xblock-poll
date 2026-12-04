@@ -62,9 +62,10 @@ LOCALE_PATHS = [
 with open(os.path.join(BASE_DIR, 'poll/translations/config.yaml'), 'r') as locale_config_file:
     locale_config = yaml.safe_load(locale_config_file)
 
+    # Django-style language codes (`pt-br`), so Django resolves the `pt_BR` gettext directory
     LANGUAGES = [
-        (code, code,)
-        for code in locale_config['locales'] + locale_config['dummy_locales']
+        (code.replace('_', '-').lower(), code)
+        for code in locale_config['locales']
     ]
 
 STATICI18N_DOMAIN = 'textjs'
@@ -76,3 +77,11 @@ STATICI18N_PACKAGES = (
 )
 STATICI18N_ROOT = 'poll/public/js'
 STATICI18N_OUTPUT_DIR = 'translations'
+
+
+def js_catalog_filename(locale, domain, output_format='js'):
+    """Output path read by `PollBlock.get_translation_content` (e.g. `pt_br/textjs.js`)."""
+    return os.path.join(locale.replace('-', '_').lower(), '{}.{}'.format(domain, output_format))
+
+
+STATICI18N_FILENAME_FUNCTION = 'poll.settings.js_catalog_filename'

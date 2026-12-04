@@ -1,4 +1,4 @@
-.PHONY: dummy_translations extract_translations help pull_translations push_translations
+.PHONY: extract_translations help
 
 .DEFAULT_GOAL := help
 
@@ -53,7 +53,7 @@ linux_dev_test: ## Run tests in development environment to use custom firefox
 	PATH=".firefox/firefox:$(PATH)" make test
 
 test: ## run unit tests in the current virtualenv
-	python -m unittest tests.unit.test_xblock_poll
+	python -m unittest tests.unit.test_xblock_poll tests.unit.test_translations
 
 selfcheck: ## check that the Makefile is well-formed
 	@echo "The Makefile is well-formed."
@@ -84,6 +84,15 @@ extract_translations: ## extract strings to be translated, outputting .po files
 	        --force-po \
 	        --output locale/en/LC_MESSAGES/textjs.po
 
+	# Extract i18n strings used directly by the JavaScript code
+	@# Appended without a header: `--join-existing` rewrites the header with an invalid Plural-Forms placeholder
+	( printf "\n\n"; xgettext --from-code=utf-8 --language=JavaScript --keyword=PollCommonUtil.gettext \
+	    --omit-header --no-wrap --output=- poll/public/js/poll.js ) >> locale/en/LC_MESSAGES/textjs.po
+
+	@# xgettext-template emits entries in a different order on every run; sort them so the output is reproducible
+	msgcat --sort-output --output-file=locale/en/LC_MESSAGES/textjs.po.sorted locale/en/LC_MESSAGES/textjs.po
+	mv locale/en/LC_MESSAGES/textjs.po.sorted locale/en/LC_MESSAGES/textjs.po
+
 compile_translations: ## compile translation files, outputting .mo files for each supported language
 	i18n_tool generate
 	python manage.py compilejsi18n
@@ -92,16 +101,4 @@ compile_translations: ## compile translation files, outputting .mo files for eac
 detect_changed_source_translations: ## Determines if the source translation files are up-to-date, otherwise exit with a non-zero code.
 	i18n_tool changed
 
-pull_translations: ## pull translations from Transifex
-	i18n_tool transifex pull
-	make compile_translations
-
-push_translations: extract_translations ## push source translation files (.po) to Transifex
-	tx push -s
-
-dummy_translations: ## generate dummy translation (.po) files
-	i18n_tool dummy
-
-build_dummy_translations: extract_translations dummy_translations compile_translations ## generate and compile dummy translation files
-
-validate_translations: build_dummy_translations detect_changed_source_translations ## validate translations
+validate_translations: extract_translations detect_changed_source_translations ## validate that the English source catalogs are up to date

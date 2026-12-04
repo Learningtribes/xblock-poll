@@ -1,4 +1,3 @@
-# 
 # Translators:
 # Albeiro Gonzalez <albeiro.gonzalez@edunext.co>, 2018
 # fco.aguilarm <fco.aguilarm@gmail.com>, 2017
@@ -10,237 +9,389 @@ msgstr ""
 "POT-Creation-Date: 2016-04-07 16:17+0500\n"
 "PO-Revision-Date: 2018-02-16 21:48+0000\n"
 "Last-Translator: Albeiro Gonzalez <albeiro.gonzalez@edunext.co>\n"
-"Language-Team: Spanish (Latin America) (http://www.transifex.com/open-edx/xblocks/language/es_419/)\n"
+"Language-Team: Spanish (Latin America)\n"
+"Language: es_419\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Language: es_419\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 1.8.7\n"
 "X-Poedit-Basepath: ../../..\n"
 "X-Poedit-SearchPath-0: poll.py\n"
 
-#: poll.py
+#: poll/poll.py
 msgid "Whether or not to display results to the user."
 msgstr "Si desea que se muestren los resultados al usuario o no"
 
-#: poll.py
+#: poll/poll.py
+msgid "Whether or not to allow multiple selections."
+msgstr "Si se permiten o no selecciones múltiples."
+
+#: poll/poll.py
 msgid "The maximum number of times a user may send a submission."
 msgstr "El máximo número de veces que un usuario puede enviar su respuesta."
 
-#: poll.py
+#: poll/poll.py
 msgid "Number of times the user has sent a submission."
 msgstr "Número de veces que el usuario ha enviado una respuesta."
 
-#: poll.py
+#: poll/poll.py
 msgid "Text to display after the user votes."
 msgstr "Texto para mostrar después que el usuario vota."
 
-#: poll.py
+#. Translators: {field} is either "answers" or "questions".
+#: poll/poll.py
 #, python-brace-format
 msgid "'{field}' is not present, or not a JSON array."
 msgstr "'{field}' no está presente, o no es un arreglo JSON."
 
-#: poll.py
+#. Translators: {noun} is either "Answer" or "Question". {item} identifies the
+#. answer or question.
+#: poll/poll.py
 #, python-brace-format
 msgid "{noun} {item} not a javascript object!"
 msgstr "¡{noun} {item} no es un objeto javascript!"
 
-#: poll.py
+#. Translators: {noun} is either "Answer" or "Question". {item} identifies the
+#. answer or question.
+#: poll/poll.py
 #, python-brace-format
 msgid "{noun} {item} contains no key."
 msgstr "{noun} {item} no contiene llave."
 
-#: poll.py
+#. Translators: {noun} is either "Answer" or "Question".
+#. {noun_lower} is the lowercase version of {noun}.
+#: poll/poll.py
 #, python-brace-format
 msgid ""
 "{noun} has no text or img. Please make sure all {noun_lower}s have one or "
 "the other, or both."
-msgstr "{noun} no tiene texto o imagen. Por favor asegúrese que todos {noun_lower}s tienen uno o el otro, o ambos."
+msgstr ""
+"{noun} no tiene texto o imagen. Por favor asegúrese que todos {noun_lower}s "
+"tienen uno o el otro, o ambos."
 
-#: poll.py
+#. Translators: {noun} is either "Answer" or "Question".
+#. {noun_lower} is the lowercase version of {noun}.
+#: poll/poll.py
 #, python-brace-format
 msgid ""
 "{noun} was added with no label. All {noun_lower}s must have labels. Please "
 "check the form. Check the form and explicitly delete {noun_lower}s if not "
 "needed."
-msgstr "{noun} fue agregado sin etiqueta. Todos {noun_lower}s deben tener etiquetas. Por favor revise el formulario. Revise el formulario y explícitamente borre {noun_lower}s si no son necesarios."
+msgstr ""
+"{noun} fue agregado sin etiqueta. Todos {noun_lower}s deben tener etiquetas."
+" Por favor revise el formulario. Revise el formulario y explícitamente borre"
+" {noun_lower}s si no son necesarios."
 
-#: poll.py
+#: poll/poll.py
 msgid ""
 "All images must have an alternative text describing the image in a way that "
 "would allow someone to answer the poll if the image did not load."
-msgstr "Todas las imágenes deben tener un texto alternativo describiendo la imagen de manera que permitan a alguien responder la encuesta aún si la imagen no cargara."
+msgstr ""
+"Todas las imágenes deben tener un texto alternativo describiendo la imagen "
+"de manera que permitan a alguien responder la encuesta aún si la imagen no "
+"cargara."
 
-#: poll.py
+#. Translators: "{noun_lower} is either "answer" or "question".
+#: poll/poll.py
 #, python-brace-format
 msgid "You must include at least one {noun_lower}."
 msgstr "Debe incluir al menos un {noun_lower}."
 
-#: poll.py
+#: poll/poll.py
 msgid "Maximum Submissions missing or not an integer."
-msgstr "El valor de envíos máximos no está o no es un entero."
+msgstr "Falta el máximo de envíos o no es un número entero."
 
-#: poll.py
+#: poll/poll.py
 msgid "Private results may not be False when Maximum Submissions is not 1."
-msgstr "Resultados privados no puede ser Falso cuando Envíos máximos no es 1. "
+msgstr ""
+"«Resultados privados» no puede ser falso cuando «Envíos máximos» no es 1."
 
-#: poll.py
+#: poll/poll.py poll/public/html/poll.html
+msgid "Poll"
+msgstr "Votación"
+
+#: poll/poll.py
+msgid "What is your favorite color?"
+msgstr "¿Cuál es su color favorito?"
+
+#: poll/poll.py
+msgid "Red"
+msgstr "Rojo"
+
+#: poll/poll.py
+msgid "Blue"
+msgstr "Azul"
+
+#: poll/poll.py
+msgid "Green"
+msgstr "Verde"
+
+#: poll/poll.py
+msgid "Other"
+msgstr "Otro"
+
+#: poll/poll.py
+msgid "The answer options on this poll."
+msgstr "Las opciones de respuesta en esta encuesta."
+
+#: poll/poll.py
 msgid "Total tally of answers from students."
 msgstr "Total de respuestas de los estudiantes."
 
-#: poll.py
-msgid "The student's answer"
-msgstr "La respuesta del estudiante."
+#: poll/poll.py
+msgid "Total number of votes."
+msgstr "Número total de votos."
 
-#: poll.py
+#: poll/poll.py
+msgid "The student's answer(s)"
+msgstr "La(s) respuesta(s) del estudiante"
+
+#: poll/poll.py
 msgid "You have already voted in this poll."
 msgstr "Usted ya ha votado en esta encuesta."
 
-#: poll.py
+#: poll/poll.py
 msgid "Answer not included with request."
 msgstr "Respuesta no incluida con la petición."
 
-#: poll.py
+#. Translators: {choice} uniquely identifies a specific answer belonging to a
+#. poll or survey.
+#: poll/poll.py
 #, python-brace-format
 msgid "No key \"{choice}\" in answers table."
 msgstr "No llave \"{choice}\" en tabla de respuestas."
 
-#: poll.py
+#: poll/poll.py
 msgid "You have already voted as many times as you are allowed."
 msgstr "Usted ya ha votado tantas veces como le es permitido."
 
-#: poll.py
+#: poll/poll.py
 msgid "You must specify a question."
 msgstr "Usted debe especificar la pregunta."
 
-#: poll.py
-msgid "Answer choices for this Survey"
-msgstr "Opciones de respuesta para esta encuesta."
+#: poll/poll.py
+msgid "Answer"
+msgstr "Respuesta"
 
-#: poll.py
-msgid "Are you enjoying the course?"
-msgstr "¿Está disfrutando del curso?"
-
-#: poll.py
-msgid "Would you recommend this course to your friends?"
-msgstr "¿Recomendaría este curso a sus amigos?"
-
-#: poll.py
-msgid "Do you think you will learn a lot?"
-msgstr "¿Piensa usted que aprenderá mucho?"
-
-#: poll.py
-msgid "Questions for this Survey"
-msgstr "Preguntas para esta encuesta"
-
-#: poll.py
+#: poll/poll.py poll/public/html/survey.html
 msgid "Survey"
 msgstr "Encuesta"
 
-#: poll.py
-msgid "The user's answers"
-msgstr "Las respuestas del usuario"
-
-#: poll.py
-msgid ""
-"Not all questions were included, or unknown questions were included. Try "
-"refreshing and trying again."
-msgstr "No todas las preguntas fueron incluidas, o preguntas desconocidas fueron incluidas. Intente refrescando e intentando de nuevo."
-
-#: poll.py
-#, python-format
-msgid "Found unknown answer '{answer_key}' for question key '{question_key}'"
-msgstr "Encontrada respuesta desconocida '{answer_key}' para pregunta llave '{question_key}'"
-
-#: poll.py
-msgid "Poll"
-msgstr "Votación"
-
-#: poll.py
-msgid "What is your favorite color?"
-msgstr "¿Cúal es su color favorito?"
-
-#: poll.py
-msgid "Red"
-msgstr "Rojo"
-
-#: poll.py
-msgid "Blue"
-msgstr "Azul"
-
-#: poll.py
-msgid "Other"
-msgstr "Otro"
-
-#: poll.py
-msgid "The answer options on this poll."
-msgstr "Las opciones de respuesta en esta encuesta."
-
-#: poll.py
-msgid "Answer"
-msgstr "Respuesta:"
-
-#: poll.py
-msgid "Question"
-msgstr "Pregunta"
-
-#: poll.py
+#: poll/poll.py
 msgid "Yes"
-msgstr "Si"
+msgstr "Sí"
 
-#: poll.py
+#: poll/poll.py
 msgid "No"
 msgstr "No"
 
-#: poll.py
+#: poll/poll.py
 msgid "Maybe"
 msgstr "Tal vez"
 
-#: public/handlebars/poll_results.handlebars
-msgid "Results gathered from {total} respondents."
-msgstr "Resultados obtenidos de {total} encuestados."
+#: poll/poll.py
+msgid "Answer choices for this Survey"
+msgstr "Opciones de respuesta para esta encuesta."
 
-#: public/handlebars/poll_results.handlebars
-msgid "Results gathered from {total} respondent."
-msgstr "Resultados obtenidos de {total} encuestado."
+#: poll/poll.py
+msgid "Are you enjoying the course?"
+msgstr "¿Está disfrutando del curso?"
 
-#: public/handlebars/poll_studio.handlebars
-msgid "move poll up"
-msgstr "mover la encuesta arriba"
+#: poll/poll.py
+msgid "Would you recommend this course to your friends?"
+msgstr "¿Recomendaría este curso a sus amigos?"
 
-#: public/handlebars/poll_studio.handlebars
-msgid "move poll down"
-msgstr "mover la encuesta abajo"
+#: poll/poll.py
+msgid "Do you think you will learn a lot?"
+msgstr "¿Piensa usted que aprenderá mucho?"
 
-#: public/handlebars/poll_studio.handlebars
-msgid "Delete"
-msgstr "Borrar"
+#: poll/poll.py
+msgid "Questions for this Survey"
+msgstr "Preguntas para esta encuesta"
 
-#: public/handlebars/poll_studio.handlebars
-msgid "Image URL"
-msgstr "URL de la imagen"
+#: poll/poll.py
+msgid "The user's answers"
+msgstr "Las respuestas del usuario"
 
-#: public/handlebars/poll_studio.handlebars
-msgid "Image alternative text"
-msgstr "Texto alternativo de la imagen"
-
-#: public/handlebars/poll_studio.handlebars
+#: poll/poll.py
 msgid ""
-"You can make limited use of Markdown in answer texts, preferably only bold "
-"and italics."
-msgstr "Puede hacer uso limitado de Markdown en los textos de respuesta, preferiblemente solo negritas e itálicas."
+"Not all questions were included, or unknown questions were included. Try "
+"refreshing and trying again."
+msgstr ""
+"No todas las preguntas fueron incluidas, o preguntas desconocidas fueron "
+"incluidas. Intente refrescando e intentando de nuevo."
 
-#: public/handlebars/poll_studio.handlebars
-msgid ""
-"This must have an image URL or text, and can have both.  If you add an "
-"image, you must also provide an alternative text that describes the image in"
-" a way that would allow someone to answer the poll if the image did not "
-"load."
-msgstr "Esto debe tener URL de imagen o texto, y puede tener ambos. Si agrega una imagen, debe además proveer un texto alternativo que describa la imagen de manera que permitan a alguien responder la encuesta aún si la imagen no carga."
+#. Translators: {answer_key} uniquely identifies a specific answer belonging
+#. to a poll or survey.
+#. {question_key} uniquely identifies a specific question belonging to a poll
+#. or survey.
+#: poll/poll.py
+#, python-brace-format
+msgid "Found unknown answer '{answer_key}' for question key '{question_key}'"
+msgstr ""
+"Encontrada respuesta desconocida '{answer_key}' para pregunta llave "
+"'{question_key}'"
 
-#: poll/public/html/poll.html
-#: poll/public/html/survey.html
+#: poll/poll.py
+msgid "Question"
+msgstr "Pregunta"
+
+#: poll/public/html/poll.html poll/public/html/survey.html
 #, python-format
-msgid "You have used <span class=\"poll-current-count\">%(submissions_count_s)s</span> out of <span class=\"poll-max-submissions\">%(max_submissions_s)s</span> submissions."
-msgstr "Has usado <span class=\"poll-current-count\">%(submissions_count_s)s</span> de <span class=\"poll-max-submissions\">%(max_submissions_s)s</span> envíos."
+msgid ""
+"You have used <span class=\"poll-current-"
+"count\">%(submissions_count_s)s</span> out of <span class=\"poll-max-"
+"submissions\">%(max_submissions_s)s</span> submissions."
+msgstr ""
+"Has usado <span class=\"poll-current-count\">%(submissions_count_s)s</span> "
+"de <span class=\"poll-max-submissions\">%(max_submissions_s)s</span> envíos."
+
+#: poll/public/html/poll.html poll/public/html/poll_edit.html
+#: poll/public/html/survey.html
+msgid "Feedback"
+msgstr "Realimentación"
+
+#: poll/public/html/poll.html poll/public/html/survey.html
+msgid "View results"
+msgstr "Mostrar resultados"
+
+#: poll/public/html/poll.html poll/public/html/survey.html
+msgid "Submit"
+msgstr "Enviar"
+
+#: poll/public/html/poll.html poll/public/html/survey.html
+msgid "Export results to CSV"
+msgstr "Exportar resultados a CSV"
+
+#: poll/public/html/poll.html poll/public/html/survey.html
+msgid "Download CSV"
+msgstr "Descargar CSV"
+
+#: poll/public/html/poll.html poll/public/html/survey.html
+msgid "Student data and results CSV available for download in the LMS."
+msgstr ""
+"Los datos de los estudiantes y los resultados en CSV están disponibles para "
+"descargar en el LMS."
+
+#: poll/public/html/poll_edit.html
+msgid "Display Name"
+msgstr "Nombre para mostrar"
+
+#: poll/public/html/poll_edit.html
+msgid "Question/Prompt"
+msgstr "Pregunta/Enunciado"
+
+#: poll/public/html/poll_edit.html
+#, python-format
+msgid ""
+"\n"
+"                        %(link_start)sMarkdown Syntax%(link_end)s is supported.\n"
+"                    "
+msgstr ""
+"\n"
+"                        Se admite la %(link_start)ssintaxis de Markdown%(link_end)s.\n"
+"                    "
+
+#: poll/public/html/poll_edit.html
+msgid "Enter the prompt for the user."
+msgstr "Introduzca la pregunta para el alumno."
+
+#: poll/public/html/poll_edit.html
+#, python-format
+msgid ""
+"\n"
+"                    %(link_start)sMarkdown Syntax%(link_end)s is supported.\n"
+"                "
+msgstr ""
+"\n"
+"                    Se admite la %(link_start)ssintaxis de Markdown%(link_end)s.\n"
+"                "
+
+#: poll/public/html/poll_edit.html
+msgid ""
+"\n"
+"                    This text will be displayed for the user as some extra feedback after they have\n"
+"                    submitted their response to the poll.\n"
+"                "
+msgstr ""
+"\n"
+"                    Este texto se mostrará al usuario como un comentario adicional después de que haya enviado su respuesta a la encuesta.\n"
+"                "
+
+#: poll/public/html/poll_edit.html
+msgid "Private Results"
+msgstr "Resultados privados"
+
+#: poll/public/html/poll_edit.html
+msgid "When enabled, results are hidden from users"
+msgstr "Cuando está activado, los resultados se ocultan a los usuarios"
+
+#: poll/public/html/poll_edit.html
+msgid "Allow multiple selections"
+msgstr "Permitir selección múltiple"
+
+#: poll/public/html/poll_edit.html
+msgid "When enabled, allow users to select multiple answers"
+msgstr "Permite a los usuarios seleccionar múltiples respuestas."
+
+#: poll/public/html/poll_edit.html
+msgid "Maximum Submissions"
+msgstr "Envíos máximos"
+
+#: poll/public/html/poll_edit.html
+#, python-format
+msgid ""
+"\n"
+"                    Maximum number of times a user may submit a poll. %(bold_start)sSetting this to a value other than 1 will imply that\n"
+"                    'Private Results' should be true.%(bold_end)s Setting it to 0 will allow infinite resubmissions.\n"
+"                "
+msgstr ""
+"\n"
+"                    Número máximo de veces que un usuario puede enviar una encuesta. %(bold_start)sEstablecer esto en un valor distinto de 1 implicará que 'Resultados privados' debería ser verdadero.%(bold_end)s Establecerlo en 0 permitirá reenvíos infinitos.\n"
+"                "
+
+#: poll/public/html/poll_edit.html
+msgid "Notes:"
+msgstr "Notas:"
+
+#: poll/public/html/poll_edit.html
+msgid ""
+"\n"
+"                    If you change an answer's text, all students who voted for that choice will have their votes updated to\n"
+"                    the new text. You'll want to avoid changing an answer from something like 'True' to 'False', accordingly.\n"
+"                    If you delete an answer, any votes for that answer will also be deleted. Students whose choices are deleted\n"
+"                    may vote again, but will not lose course progress.\n"
+"                "
+msgstr ""
+"\n"
+"                    Si cambia el texto de una respuesta, todos los alumnos que votaron por esa opción tendrán sus votos actualizados al nuevo texto. En consecuencia, querrá evitar cambiar una respuesta de algo como 'Verdadero' a 'Falso'. Si elimina una respuesta, también se eliminarán todos los votos para esa respuesta. Los alumnos cuyas opciones se eliminen pueden volver a votar, pero no perderán el progreso del curso.\n"
+"                "
+
+#: poll/public/html/poll_edit.html
+msgid ""
+"\n"
+"                        Questions must be similarly cared for. If a question's text is changed, any votes for that question will remain.\n"
+"                        If a question is deleted, any student who previously took the survey will be permitted to retake it, but will not\n"
+"                        lose course progress.\n"
+"                    "
+msgstr ""
+"\n"
+"                        Las preguntas deben ser atendidas de manera similar. Si se cambia el texto de una pregunta, se mantendrán los votos para esa pregunta. Si se elimina una pregunta, cualquier estudiante que haya realizado la encuesta anteriormente podrá volver a realizarla, pero no perderá el progreso del curso.\n"
+"                    "
+
+#: poll/public/html/poll_edit.html
+msgid "Add Answer"
+msgstr "Agregar respuesta"
+
+#: poll/public/html/poll_edit.html
+msgid "Add Question"
+msgstr "Agregar pregunta"
+
+#: poll/public/html/poll_edit.html
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: poll/public/html/poll_edit.html
+msgid "Save"
+msgstr "Guardar"

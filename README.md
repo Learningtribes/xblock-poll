@@ -242,7 +242,9 @@ names in the django settings using the `XBLOCK_POLL_EXTRA_VIEW_GROUPS` setting, 
 
 For information about working with translations, see the [Internationalization Support](http://edx.readthedocs.io/projects/xblock-tutorial/en/latest/edx_platform/edx_lms.html#internationalization-support) section of the [Open edX XBlock Tutorial](https://xblock-tutorial.readthedocs.io/en/latest/).
 
-### Working with Transifex
+### Updating translations
+The translations live in this repository; there is no external translation service.
+
 Prepare your environment:
 
 ```
@@ -250,23 +252,19 @@ $ mkvirtualenv poll-xblock
 $ make requirements
 ```
 
-Also ensure that the [Transifex client has the proper authentication](https://docs.transifex.com/client/init) 
-in the `~/.transifexrc` file.
-
-Push new strings to Transifex:
+After changing translatable strings, refresh the English source catalogs:
 ```
-$ make push_translations
+$ make extract_translations
 ```
 
-To get the latest translations from Transifex:
+Then edit the `poll/translations/<locale>/LC_MESSAGES/text.po` and `textjs.po` files of the supported locales
+(see `poll/translations/config.yaml`) and compile them into the `.mo` and `textjs.js` files:
 ```
-$ make pull_translations
+$ make compile_translations
 ```
 
-For testing purposes it's faster to avoid Transifex and work on dummy Esperanto translations:
-```
-$ make build_dummy_translations
-``` 
+`make validate_translations` checks that the English source catalogs are up to date, and `make test` checks that
+every supported locale is fully translated and that the compiled files match the `.po` files.
 
 ## Running Tests Locally
 The Selenium tests in this XBlock requires Firefox 36.0 (the exact version can be found in `.travis.yml`).
