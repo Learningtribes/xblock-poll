@@ -26,7 +26,7 @@ These blocks currently do not support grading.
 
 ## Installation and configuration
 
-This XBlock relies on [Xblock-utils](https://github.com/edx-solutions/xblock-utils), which should be installed first.
+Runtime code uses `xblock.utils` (from `XBlock>=6.1`). Selenium integration tests vendor workbench helpers under `tests/integration/workbench_selenium.py` and do not require the deprecated `xblock-utils` package.
 
 After this, XBlock-poll may be installed using its setup.py, or if you prefer to use pip, running:
 

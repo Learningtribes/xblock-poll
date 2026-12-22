@@ -24,7 +24,7 @@
 from unittest.mock import patch
 
 from selenium.webdriver.support.wait import WebDriverWait
-from xblockutils.base_test import SeleniumBaseTest
+from tests.integration.workbench_selenium import SeleniumBaseTest
 
 
 # Default names for inputs for polls/surveys
