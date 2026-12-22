@@ -30,9 +30,9 @@ class SeleniumXBlockTest(SeleniumTest):
 
     def setUp(self):
         super().setUp()
-        import workbench.urls  # pylint: disable=unused-import
+        import workbench.urls  # pylint: disable=unused-import,import-outside-toplevel
         SCENARIOS.clear()
-        import workbench.views
+        import workbench.views  # pylint: disable=import-outside-toplevel
         workbench.views.handler.csrf_exempt = True
 
     def wait_until_visible(self, elem):
