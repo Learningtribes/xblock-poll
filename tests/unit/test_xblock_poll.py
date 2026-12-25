@@ -17,6 +17,9 @@ def _lms_import_patches(student_module_model, user_by_anonymous_id, usage_key=No
     course_key = course_key or Mock(name='course_key')
     courseware_models = Mock(StudentModule=student_module_model)
     student_models = Mock(user_by_anonymous_id=user_by_anonymous_id)
+    student_pkg = Mock(models=student_models)
+    djangoapps_pkg = Mock(student=student_pkg)
+    common_pkg = Mock(djangoapps=djangoapps_pkg)
     opaque_keys = Mock(
         CourseKey=Mock(from_string=Mock(return_value=course_key)),
         UsageKey=Mock(from_string=Mock(return_value=usage_key)),
@@ -24,8 +27,10 @@ def _lms_import_patches(student_module_model, user_by_anonymous_id, usage_key=No
     return patch.dict(sys.modules, {
         'courseware': Mock(models=courseware_models),
         'courseware.models': courseware_models,
-        'student': Mock(models=student_models),
-        'student.models': student_models,
+        'common': common_pkg,
+        'common.djangoapps': djangoapps_pkg,
+        'common.djangoapps.student': student_pkg,
+        'common.djangoapps.student.models': student_models,
         'opaque_keys': Mock(edx=Mock(keys=opaque_keys)),
         'opaque_keys.edx': Mock(keys=opaque_keys),
         'opaque_keys.edx.keys': opaque_keys,

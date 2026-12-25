@@ -828,7 +828,7 @@ class PollBlock(PollBase, CSVExportMixin):
         """
         from courseware.models import StudentModule  # pylint: disable=import-error
         from opaque_keys.edx.keys import CourseKey, UsageKey  # pylint: disable=import-error
-        from student.models import user_by_anonymous_id  # pylint: disable=import-error
+        from common.djangoapps.student.models import user_by_anonymous_id  # pylint: disable=import-error
 
         user = user_by_anonymous_id(user_id)
         usage_key = UsageKey.from_string(item_id)
@@ -1282,7 +1282,7 @@ class SurveyBlock(PollBase, CSVExportMixin):
         """Rebuild the shared tally after staff deletes a learner's state."""
         from courseware.models import StudentModule  # pylint: disable=import-error
         from opaque_keys.edx.keys import CourseKey, UsageKey  # pylint: disable=import-error
-        from student.models import user_by_anonymous_id  # pylint: disable=import-error
+        from common.djangoapps.student.models import user_by_anonymous_id  # pylint: disable=import-error
 
         user = user_by_anonymous_id(user_id)
         usage_key = UsageKey.from_string(item_id)
