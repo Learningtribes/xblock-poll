@@ -530,3 +530,89 @@ class TestSurveyBlock(unittest.TestCase):
             response = self._get_results()
         self.assertTrue(response['authorized'])
         self.assertTrue(response['show_hide_results'])
+
+
+class MarkdownSanitizationTests(unittest.TestCase):
+    """Author Markdown HTML is sanitized for learner views and results JSON."""
+
+    def setUp(self):
+        super(MarkdownSanitizationTests, self).setUp()
+        self.runtime = MockRuntime()
+        self.runtime.publish = Mock()
+
+    def _poll_block(self):
+        return PollBlock(
+            self.runtime,
+            DictFieldData({
+                'display_name': 'My Poll',
+                'question': 'Question',
+                'answers': [['R', {'label': 'Red', 'img': None}]],
+                'submissions_count': 1,
+                'max_submissions': 1,
+                'private_results': False,
+                'feedback': 'Feedback',
+            }),
+            Mock(usage_id='block-v1:org+course+run+type@poll+block@poll1'),
+        )
+
+    def test_poll_student_view_strips_script_and_event_handlers(self):
+        block = self._poll_block()
+        block.question = 'Question <script>alert("q")</script>'
+        block.feedback = 'Feedback <img src=x onerror="alert(1)">'
+        block.answers = [['R', {'label': 'Red <script>alert("a")</script>', 'img': None}]]
+
+        captured = {}
+        def fake_create_fragment(context, *args, **kwargs):
+            captured.update(context)
+            return Mock()
+
+        with patch.object(block, 'create_fragment', side_effect=fake_create_fragment):
+            block.student_view()
+
+        self.assertIn('Question', captured['question'])
+        self.assertIn('Feedback', captured['feedback'])
+        self.assertNotIn('<script', captured['question'])
+        self.assertNotIn('<script', captured['feedback'])
+        self.assertNotIn('<script', captured['answers'][0][1]['label'])
+        self.assertNotIn('<img', captured['feedback'])
+
+    def test_poll_results_sanitize_question_feedback_and_answer(self):
+        block = self._poll_block()
+        block.question = 'Question <script>alert("q")</script>'
+        block.feedback = 'Feedback <img src=x onerror="alert(1)">'
+        block.answers = [['R', {'label': 'Red <script>alert("a")</script>', 'img': None}]]
+        block.tally = {'R': 1}
+        block.private_results = True
+        block.choices = None
+        with patch.object(block, 'can_view_private_results', return_value=True):
+            response = json.loads(
+                block.handle('get_results', make_request('{}')).body.decode('utf-8')
+            )
+        text = json.dumps(response)
+        self.assertNotIn('<script', text)
+        self.assertNotIn('<img', text)
+        self.assertIn('Question', response['question'])
+
+    def test_survey_results_sanitize_answer_labels(self):
+        block = SurveyBlock(
+            self.runtime,
+            DictFieldData({
+                'display_name': 'My Survey',
+                'questions': [['enjoy', {'label': 'Enjoy?', 'img': None}]],
+                'answers': [['Y', 'Yes <script>alert(1)</script>']],
+                'submissions_count': 1,
+                'max_submissions': 1,
+                'private_results': True,
+                'feedback': 'Feedback',
+                'block_name': 'My Block Name',
+            }),
+            Mock(usage_id='block-v1:org+course+run+type@survey+block@survey1'),
+        )
+        block.tally = {'enjoy': {'Y': 1}}
+        block.choices = None
+        with patch.object(block, 'can_view_private_results', return_value=True):
+            response = json.loads(
+                block.handle('get_results', make_request('{}')).body.decode('utf-8')
+            )
+        text = json.dumps(response)
+        self.assertNotIn('<script', text)

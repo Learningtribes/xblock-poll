@@ -28,6 +28,7 @@ import time
 from importlib.resources import files
 
 from markdown import markdown
+import bleach
 from webob import Response
 
 from django import utils
@@ -38,6 +39,30 @@ from xblock.utils.publish_event import PublishEventMixin
 from xblock.utils.resources import ResourceLoader
 from xblock.utils.settings import XBlockWithSettingsMixin, ThemableXBlockMixin
 from .utils import _, DummyTranslationService
+
+# Author-supplied Markdown is rendered into learner HTML with |safe and into
+# Handlebars results templates with triple-stash.  Keep its HTML inside a
+# narrow allow-list so a stored <script>/javascript: value cannot run.
+MARKDOWN_ALLOWED_TAGS = [
+    'p', 'br', 'hr', 'strong', 'em', 'b', 'i', 'u', 'ul', 'ol', 'li',
+    'a', 'code', 'pre', 'blockquote', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'span',
+]
+MARKDOWN_ALLOWED_ATTRIBUTES = {
+    'a': ['href', 'title', 'rel', 'target'],
+    'span': ['class'],
+}
+MARKDOWN_PROTOCOLS = ['http', 'https', 'mailto']
+
+
+def render_markdown(text):
+    """Render author Markdown, then strip any HTML outside the allow-list."""
+    return bleach.clean(
+        markdown(text or ''),
+        tags=MARKDOWN_ALLOWED_TAGS,
+        attributes=MARKDOWN_ALLOWED_ATTRIBUTES,
+        protocols=MARKDOWN_PROTOCOLS,
+    )
+
 
 try:
     # pylint: disable=import-error
@@ -324,7 +349,7 @@ class PollBase(XBlock, ResourceMixin, PublishEventMixin):
         Convert all items' labels into markdown.
         """
         return [(key, {
-            'label': markdown(value['label']),
+            'label': render_markdown(value['label']),
             'img': value['img'],
             'img_alt': value.get('img_alt')
         }) for key, value in items]
@@ -701,11 +726,11 @@ class PollBlock(PollBase, CSVExportMixin):
         context.update({
             'choice': choice,
             'answers': self.markdown_items(self.answers),
-            'question': markdown(self.question),
+            'question': render_markdown(self.question),
             'private_results': self.private_results,
             'multiple_choices': self.multiple_choices,
             # Mustache is treating an empty string as true.
-            'feedback': markdown(self.feedback) or False,
+            'feedback': render_markdown(self.feedback) or False,
             'js_template': js_template,
             'any_img': self.any_image(self.answers),
             'display_name': self.display_name,
@@ -798,10 +823,10 @@ class PollBlock(PollBase, CSVExportMixin):
             detail, total = {}, None
         return {
             'authorized': allowed,
-            'question': markdown(self.question),
+            'question': render_markdown(self.question),
             'tally': detail,
             'total': total,
-            'feedback': markdown(self.feedback),
+            'feedback': render_markdown(self.feedback),
             'plural': bool(total and total > 1),
             'display_name': self.display_name,
             'any_img': self.any_image(self.answers),
@@ -1087,7 +1112,7 @@ class SurveyBlock(PollBase, CSVExportMixin):
             'private_results': self.private_results,
             'any_img': self.any_image(self.questions),
             # Mustache is treating an empty string as true.
-            'feedback': markdown(self.feedback) or False,
+            'feedback': render_markdown(self.feedback) or False,
             'block_name': self.block_name,
             'can_vote': self.can_vote(),
             'submissions_count': self.submissions_count,
@@ -1346,11 +1371,11 @@ class SurveyBlock(PollBase, CSVExportMixin):
         return {
             'authorized': allowed,
             'answers': [
-                {'key': key, 'label': label} for key, label in self.answers
+                {'key': key, 'label': bleach.clean(label)} for key, label in self.answers
             ],
             'tally': detail,
             'total': total,
-            'feedback': markdown(self.feedback),
+            'feedback': render_markdown(self.feedback),
             'plural': bool(total and total > 1),
             'block_name': self.block_name,
             # Hide is shown whenever this user is allowed to see these results.

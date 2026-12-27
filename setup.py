@@ -54,6 +54,7 @@ setup(
         'Django>=5.2,<6',
         'XBlock>=6.1,<7',
         'markdown>=3.4,<4',
+        'bleach>=6,<7',
         'webob>=1.8,<2',
     ],
     entry_points={
